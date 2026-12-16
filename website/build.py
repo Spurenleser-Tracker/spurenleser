@@ -7,6 +7,8 @@ import shutil
 import struct
 from xml.etree import ElementTree
 
+import guides
+
 ROOT = Path(__file__).resolve().parent
 PUBLIC = ROOT / "public"
 SITE = "https://spurenleser-tracker.github.io/spurenleser/"
@@ -155,7 +157,7 @@ def render(lang, t, installer):
         <h1 id="hero-title">{escape(t["hero"]["title"])}</h1>
         <p class="lead">{escape(t["hero"]["description"])}</p>
         <div class="hero-links">
-          <a class="button primary" href="#start">{escape(t["hero"]["primary"])} <span aria-hidden="true">↓</span></a>
+          <a class="button primary" href="setup/server/">{escape(t["hero"]["primary"])} <span aria-hidden="true">→</span></a>
           <a class="button secondary" href="{prefix}demo/?lang={lang}">{escape(t["screenshots"]["demo"])} <span aria-hidden="true">↗</span></a>
           <a class="button secondary" href="#screenshots">{escape(t["hero"]["secondary"])}</a>
         </div>
@@ -200,6 +202,7 @@ def render(lang, t, installer):
         <h2 id="start-title">{escape(t["start"]["title"])}</h2>
         <div class="start-links">
           <a class="button primary" href="install/">{escape(installer["title"])}</a>
+          {guide_links(lang)}
           {start_links}
         </div>
       </div>
@@ -297,6 +300,76 @@ def render_installer(lang, ui, t):
 '''
 
 
+def guide_path(lang, slug):
+    return f"{lang_path(lang)}setup/{slug}/"
+
+
+def guide_links(lang):
+    index = list(LANGUAGES).index(lang)
+    return "".join(
+        f'<a href="setup/{slug}/">{number}. {escape(title[index])}</a>'
+        for number, (slug, (title, *_)) in enumerate(guides.GUIDES.items(), 1)
+    )
+
+
+def render_guide(lang, ui, slug):
+    index = list(LANGUAGES).index(lang)
+    title, summary, docs, steps = guides.GUIDES[slug]
+    prefix = "../../" if lang == "en" else "../../../"
+    alternates = []
+    languages = []
+    for key, name in LANGUAGES.items():
+        path = guide_path(key, slug)
+        alternates.append(f'<link rel="alternate" hreflang="{key}" href="{SITE}{path}">')
+        current = ' aria-current="page"' if key == lang else ""
+        languages.append(f'<a href="{prefix}{path}" lang="{key}" hreflang="{key}" aria-label="{name}"{current}>{key.upper()}</a>')
+    navigation = []
+    for number, (key, (label, *_)) in enumerate(guides.GUIDES.items(), 1):
+        active = ' aria-current="step"' if key == slug else ""
+        navigation.append(f'<a href="../{key}/"{active}>{number}. {escape(label[index])}</a>')
+    sections = []
+    for number, (heading, text, code) in enumerate(steps, 1):
+        snippet = f'<pre tabindex="0"><code>{escape(code)}</code></pre>' if code else ""
+        sections.append(f'<section><h2>{number}. {escape(heading[index])}</h2><p>{escape(text[index])}</p>{snippet}</section>')
+    next_index = list(guides.GUIDES).index(slug) + 1
+    onward = f'<a class="button primary" href="../../">{guides.HOME[index]}</a>'
+    if next_index < len(guides.GUIDES):
+        following = list(guides.GUIDES)[next_index]
+        label = guides.GUIDES[following][0][index]
+        onward = f'<a class="button primary" href="../{following}/">{guides.NEXT[index]} · {escape(label)} →</a>'
+    return f'''<!doctype html>
+<html lang="{lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{escape(title[index])} | Spurenleser</title>
+  <meta name="description" content="{escape(summary[index])}">
+  <link rel="canonical" href="{SITE}{guide_path(lang, slug)}">
+  {"".join(alternates)}<link rel="alternate" hreflang="x-default" href="{SITE}{guide_path('en', slug)}">
+  <link rel="icon" href="{prefix}favicon.svg">
+  <link rel="stylesheet" href="{prefix}style.css">
+</head>
+<body>
+  <a class="skip" href="#main">{escape(ui["skip"])}</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="../../"><img src="{prefix}favicon.svg" width="32" height="32" alt="">Spurenleser</a>
+    <nav class="languages" aria-label="{escape(ui["language"])}">{"".join(languages)}</nav>
+  </div></header>
+  <div class="wrap guide">
+    <nav aria-label="{guides.LABEL[index]}"><p class="eyebrow">{guides.LABEL[index]}</p>{"".join(navigation)}</nav>
+    <main id="main" tabindex="-1">
+      <h1>{escape(title[index])}</h1>
+      <p class="lead">{escape(summary[index])}</p>
+      <p><a href="{GITHUB}{docs}">{guides.SOURCE[index]} ↗</a></p>
+      {"".join(sections)}
+      {onward}
+    </main>
+  </div>
+</body>
+</html>
+'''
+
+
 def main():
     content = json.loads((ROOT / "content.json").read_text(encoding="utf-8"))
     if set(content) != set(LANGUAGES):
@@ -304,6 +377,8 @@ def main():
     installer = json.loads((ROOT / "installer-content.json").read_text(encoding="utf-8"))
     pages = {}
     for lang in LANGUAGES:
+        for slug in guides.GUIDES:
+            pages[guide_path(lang, slug)] = render_guide(lang, content[lang]["ui"], slug)
         pages[lang_path(lang)] = render(lang, content[lang], installer[lang])
         pages[installer_path(lang)] = render_installer(lang, content[lang]["ui"], installer[lang])
     (PUBLIC / "assets").mkdir(parents=True, exist_ok=True)
