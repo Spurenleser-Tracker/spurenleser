@@ -41,9 +41,13 @@ p { color: var(--muted); }
 }
 .skip:focus { transform: none; color: var(--white); }
 .site-header { border-bottom: 1px solid var(--line); background: var(--white); }
-.header-inner { min-height: 4.75rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem 1.25rem; }
+.header-inner { min-height: 4.75rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; }
+.header-inner.wrap { width: min(86rem, calc(100% - 2rem)); }
 .brand { display: inline-flex; gap: .65rem; align-items: center; font-size: 1.2rem; font-weight: 720; text-decoration: none; color: var(--ink); }
-.section-nav, .languages { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem 1rem; }
+.section-nav, .languages { display: flex; align-items: center; flex-wrap: nowrap; gap: .35rem 1rem; white-space: nowrap; }
+.section-nav { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.section-nav::-webkit-scrollbar { display: none; }
+.brand, .languages { flex-shrink: 0; }
 .section-nav a, .languages a { min-height: 2rem; display: inline-flex; align-items: center; font-size: .85rem; text-decoration: none; }
 .section-nav a:hover, .languages a:hover { text-decoration: underline; }
 .languages { gap: .2rem; }
@@ -131,9 +135,9 @@ p { color: var(--muted); }
     .features .cards, #tracker .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 80rem) {
+@media (max-width: 48rem) {
     .header-inner { flex-wrap: wrap; padding-block: .65rem; }
-    .section-nav { order: 3; width: 100%; }
+    .section-nav { order: 3; flex-basis: 100%; }
 }
 @media (max-width: 48rem) {
     .hero { grid-template-columns: 1fr; }
@@ -149,4 +153,30 @@ p { color: var(--muted); }
     .cards { grid-template-columns: 1fr; }
     .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cadence table { font-size: .82rem; }
+}
+
+.installer { max-width: 46rem; }
+.installer h1 { font-size: clamp(2.6rem, 7vw, 5rem); margin-block: .75rem 1rem; }
+.installer > p + p { margin-top: .75rem; }
+.installer fieldset {
+    display: grid;
+    gap: .75rem;
+    min-inline-size: 0;
+    margin: 1.5rem 0 1rem;
+    padding: .8rem 1rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: .75rem;
+    background: var(--white);
+}
+.installer legend { padding-inline: .35rem; font-weight: 650; }
+.install-option, .install-confirm { display: flex; align-items: baseline; gap: .65rem; }
+.install-option span span { display: block; color: var(--muted); }
+.install-confirm { padding-top: .75rem; border-top: 1px solid var(--line); }
+.installer input { accent-color: var(--teal); }
+.installer input:focus-visible { outline: 3px solid #127664; outline-offset: 3px; }
+.installer button { margin-block: .85rem 1.25rem; cursor: pointer; }
+.installer button:disabled { opacity: .55; cursor: default; }
+.installer progress { width: 100%; margin-top: .75rem; accent-color: var(--teal); }
+@media (max-width: 80rem) {
+    .section-nav { padding-right: 1.5rem; mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); }
 }

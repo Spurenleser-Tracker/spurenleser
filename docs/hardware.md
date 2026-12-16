@@ -36,15 +36,17 @@ Compare the reading with a multimeter before relying on it in the field.
 
 ## Tracking schedule
 
-Firmware 0.9.0 sets the target timing from power, approximate charge and
-GNSS motion.
+Firmware 0.13.0 sets the target timing from power, approximate charge and
+GNSS motion. The intervals are device settings, applied from timing profiles in
+the web app or with `SET`; see `docs/runtime.md` in the firmware repository.
+On battery the tracker sleeps between fixes even while moving. The defaults:
 
-| Power and motion state | Position interval | Upload attempt | Deep sleep |
+| Power and motion state | Position interval | Upload | Deep sleep |
 | --- | --- | --- | --- |
-| External power, any motion state | 30 seconds | 120 seconds | No |
-| Battery at least 50%, moving | 30 seconds | 120 seconds | No |
-| Battery at least 50%, stationary or unknown motion | 300 seconds | Each cycle | Between cycles |
-| Battery below 50%, or unknown power or charge | 900 seconds | Each cycle | Between cycles |
+| External power, moving | 10 seconds, plus a point at each turn | Every 10 minutes | No |
+| External power, stationary or unknown motion | 30 seconds | Every 10 minutes | No |
+| Battery at least 50% | 300 seconds | After every 4th fix (20 minutes) | Between fixes |
+| Battery below 50%, or unknown power or charge | 900 seconds | After every 4th fix (1 hour) | Between fixes |
 
 Cellular exchange, SMS processing, OTA and GNSS acquisition can delay work.
 Movement is inferred from GNSS fixes. The firmware does not configure an

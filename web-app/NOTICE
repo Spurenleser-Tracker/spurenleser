@@ -1,0 +1,4 @@
+The Home design tokens in src/tokens.css are adapted from PaNasMs — Pavlo's NAS Management System, by Pavlo Matviienko and contributors.
+Source: https://github.com/PaNasMs/panasms
+PaNasMs material is licensed under Sustainable Use License 1.0; see PANASMS-LICENSE.
+Third-party React, Leaflet, Manrope and Material Design Icons retain their respective licenses.

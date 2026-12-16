@@ -1,4 +1,5 @@
-"""Generate the three static Spurenleser project pages."""
+"""Generate the localized Spurenleser landing and installer pages."""
+import argparse
 from html import escape
 import json
 from pathlib import Path
@@ -10,11 +11,11 @@ ROOT = Path(__file__).resolve().parent
 PUBLIC = ROOT / "public"
 SITE = "https://matviienkop.github.io/spurenleser/"
 GITHUB = "https://github.com/matviienkop/"
-BRANCH = "codex/spurenleser-rename-20261207"
+BRANCH = "main"
 LANGUAGES = {"en": "English", "ru": "Русский", "uk": "Українська"}
 SECTIONS = ("features", "tracker", "screenshots", "system", "hardware", "limits", "start", "docs")
-SHOTS = ("map-portrait", "history-portrait", "devices-portrait", "tracker-actions",
-         "rename-tracker", "history-landscape")
+SHOTS = ("map-portrait", "history-portrait", "stops", "profiles", "devices-portrait",
+         "history-landscape", "web-map", "web-history")
 
 
 def repo_file(repo, path):
@@ -36,6 +37,10 @@ START_LINKS = (
 
 def lang_path(lang):
     return "" if lang == "en" else f"{lang}/"
+
+
+def installer_path(lang):
+    return f"{lang_path(lang)}install/"
 
 
 def shot(key, caption, prefix, ui, *, hero=False):
@@ -84,7 +89,7 @@ def cadence_table(hardware):
         </table>'''
 
 
-def render(lang, t):
+def render(lang, t, installer):
     prefix = "./" if lang == "en" else "../"
     canonical = SITE + lang_path(lang)
     if len(t["nav"]) != len(SECTIONS) or len(t["screenshots"]["items"]) != len(SHOTS):
@@ -101,7 +106,7 @@ def render(lang, t):
     for key, name in LANGUAGES.items():
         current = ' aria-current="page"' if key == lang else ""
         language_links.append(
-            f'<a href="{prefix}{lang_path(key)}" lang="{key}" hreflang="{key}"{current}>{name}</a>'
+            f'<a href="{prefix}{lang_path(key)}" lang="{key}" hreflang="{key}" aria-label="{name}" title="{name}"{current}>{key.upper()}</a>'
         )
     start_links = "".join(
         f'<a class="text-link" href="{url}">{escape(label)} <span aria-hidden="true">↗</span></a>'
@@ -151,6 +156,7 @@ def render(lang, t):
         <p class="lead">{escape(t["hero"]["description"])}</p>
         <div class="hero-links">
           <a class="button primary" href="#start">{escape(t["hero"]["primary"])} <span aria-hidden="true">↓</span></a>
+          <a class="button secondary" href="{prefix}demo/?lang={lang}">{escape(t["screenshots"]["demo"])} <span aria-hidden="true">↗</span></a>
           <a class="button secondary" href="#screenshots">{escape(t["hero"]["secondary"])}</a>
         </div>
       </div>
@@ -167,6 +173,7 @@ def render(lang, t):
     <section class="wrap block" id="screenshots" aria-labelledby="screenshots-title">
       <h2 id="screenshots-title">{escape(t["screenshots"]["title"])}</h2>
       <p class="note">{escape(t["screenshots"]["notice"])}</p>
+      <p><a class="button secondary" href="{prefix}demo/?lang={lang}">{escape(t["screenshots"]["demo"])}</a></p>
       <div class="gallery">{gallery}</div>
     </section>
     <div class="band">
@@ -191,7 +198,10 @@ def render(lang, t):
     <section class="wrap block getting-started" id="start" aria-labelledby="start-title">
       <div>
         <h2 id="start-title">{escape(t["start"]["title"])}</h2>
-        <div class="start-links">{start_links}</div>
+        <div class="start-links">
+          <a class="button primary" href="install/">{escape(installer["title"])}</a>
+          {start_links}
+        </div>
       </div>
       <ol class="steps">{start_items}</ol>
     </section>
@@ -221,29 +231,131 @@ def render(lang, t):
 '''
 
 
+def render_installer(lang, ui, t):
+    prefix = "../" if lang == "en" else "../../"
+    alternate = "".join(
+        f'<link rel="alternate" hreflang="{key}" href="{SITE}{installer_path(key)}">'
+        for key in LANGUAGES
+    )
+    language_links = []
+    for key, name in LANGUAGES.items():
+        current = ' aria-current="page"' if key == lang else ""
+        language_links.append(
+            f'<a href="{prefix}{installer_path(key)}" lang="{key}" hreflang="{key}" aria-label="{name}" title="{name}"{current}>{key.upper()}</a>'
+        )
+    messages = json.dumps(t["status"], ensure_ascii=False)
+    return f'''<!doctype html>
+<html lang="{lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8f4">
+  <title>{escape(t["title"])} | Spurenleser</title>
+  <meta name="description" content="{escape(t["description"])}">
+  <link rel="canonical" href="{SITE}{installer_path(lang)}">
+  {alternate}<link rel="alternate" hreflang="x-default" href="{SITE}{installer_path("en")}">
+  <link rel="icon" type="image/svg+xml" href="{prefix}favicon.svg">
+  <link rel="stylesheet" href="{prefix}style.css">
+  <script type="module" src="{prefix}installer.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">{escape(ui["skip"])}</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="{prefix}{lang_path(lang)}"><img src="{prefix}favicon.svg" width="32" height="32" alt="">Spurenleser</a>
+      <nav class="languages" aria-label="{escape(ui["language"])}">{"".join(language_links)}</nav>
+    </div>
+  </header>
+  <main class="wrap block installer" id="main" tabindex="-1">
+    <p class="eyebrow">LILYGO T-SIM7000G · 20200415</p>
+    <h1>{escape(t["title"])}</h1>
+    <p class="lead">{escape(t["description"])}</p>
+    <p>{escape(t["connect"])}</p>
+    <fieldset id="install-options" disabled autocomplete="off">
+      <legend>{escape(t["mode"])}</legend>
+      <label class="install-option">
+        <input type="radio" name="mode" value="update">
+        <span><strong>{escape(t["update"])}</strong><span>{escape(t["updateHelp"])}</span></span>
+      </label>
+      <label class="install-option">
+        <input type="radio" name="mode" value="install">
+        <span><strong>{escape(t["install"])}</strong><span>{escape(t["installHelp"])}</span></span>
+      </label>
+      <label class="install-confirm"><input type="checkbox" id="board-confirmed"> {escape(t["confirm"])}</label>
+    </fieldset>
+    <p id="install-status" role="status" data-messages="{escape(messages)}">{escape(t["status"]["loading"])}</p>
+    <p id="firmware-release" hidden>
+      {escape(t["version"])} <strong id="firmware-version"></strong> · <a id="firmware-source">{escape(t["source"])}</a>
+    </p>
+    <progress id="flash-progress" max="100" aria-label="{escape(t["progress"])}" hidden></progress>
+    <button class="button primary" id="flash-button" type="button" disabled autocomplete="off">{escape(t["flash"])}</button>
+    <noscript><p>{escape(t["javascript"])}</p></noscript>
+    <p><a href="{repo_file("spurenleser-firmware", "docs/board-setup.md")}">{escape(t["setup"])}</a></p>
+  </main>
+</body>
+</html>
+'''
+
+
 def main():
     content = json.loads((ROOT / "content.json").read_text(encoding="utf-8"))
     if set(content) != set(LANGUAGES):
         raise ValueError("Expected translations for English, Russian, and Ukrainian")
-    pages = {lang: render(lang, content[lang]) for lang in LANGUAGES}
+    installer = json.loads((ROOT / "installer-content.json").read_text(encoding="utf-8"))
+    pages = {}
+    for lang in LANGUAGES:
+        pages[lang_path(lang)] = render(lang, content[lang], installer[lang])
+        pages[installer_path(lang)] = render_installer(lang, content[lang]["ui"], installer[lang])
     (PUBLIC / "assets").mkdir(parents=True, exist_ok=True)
     for key in SHOTS:
         image = f"assets/{key}.png"
         shutil.copyfile(ROOT / image, PUBLIC / image)
-    for file in ("favicon.svg", "app.js", "style.css"):
+    shutil.rmtree(PUBLIC / "demo", ignore_errors=True)
+    shutil.copytree(ROOT / "demo", PUBLIC / "demo")
+    for file in ("favicon.svg", "app.js", "style.css", "installer.js"):
         shutil.copyfile(ROOT / file, PUBLIC / file)
-    for lang, page in pages.items():
-        dest = PUBLIC / lang_path(lang)
-        dest.mkdir(exist_ok=True)
+    for path, page in pages.items():
+        dest = PUBLIC / path
+        dest.mkdir(parents=True, exist_ok=True)
         (dest / "index.html").write_text(page, encoding="utf-8")
     (PUBLIC / ".nojekyll").touch()
     (PUBLIC / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n", encoding="utf-8")
     sitemap = ElementTree.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
-    for lang in LANGUAGES:
-        ElementTree.SubElement(ElementTree.SubElement(sitemap, "url"), "loc").text = SITE + lang_path(lang)
+    for path in pages:
+        ElementTree.SubElement(ElementTree.SubElement(sitemap, "url"), "loc").text = SITE + path
     ElementTree.ElementTree(sitemap).write(PUBLIC / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     print("Built English, Russian, and Ukrainian pages in website/public/")
 
 
+def app_installer(bundle):
+    destination = ROOT.parent / "web-app/public/setup"
+    if destination.exists():
+        raise ValueError("Installer output already exists; use a clean generated output directory")
+    for name in ("manifest.json", "manifest-install.json", "SHA256SUMS"):
+        if not (bundle / name).is_file():
+            raise ValueError(f"Missing public firmware bundle file: {name}")
+    content = json.loads((ROOT / "content.json").read_text(encoding="utf-8"))
+    installer = json.loads((ROOT / "installer-content.json").read_text(encoding="utf-8"))
+    for lang in LANGUAGES:
+        target = destination / installer_path(lang)
+        target.mkdir(parents=True, exist_ok=True)
+        page = render_installer(lang, content[lang]["ui"], installer[lang])
+        (target / "index.html").write_text(page, encoding="utf-8")
+    for name in ("favicon.svg", "style.css"):
+        shutil.copyfile(ROOT / name, destination / name)
+    script = (ROOT / "installer.js").read_text(encoding="utf-8")
+    script = script.replace('const firmwareSite = "https://matviienkop.github.io/spurenleser-firmware/";',
+                            'const firmwareSite = new URL("./firmware/", import.meta.url).href;')
+    (destination / "installer.js").write_text(script, encoding="utf-8")
+    shutil.copytree(bundle, destination / "firmware")
+    print("Prepared web-app/public/setup with the supplied public USB bundle")
+
+
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--app-installer", type=Path, help="Prepare the SPA installer from a public firmware bundle")
+    arguments = parser.parse_args()
+    if arguments.app_installer:
+        app_installer(arguments.app_installer)
+    else:
+        main()

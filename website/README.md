@@ -7,6 +7,36 @@ serves English at the project URL and the translations at `ru/` and `uk/`.
 - [Russian](https://matviienkop.github.io/spurenleser/ru/)
 - [Ukrainian](https://matviienkop.github.io/spurenleser/uk/)
 
+## USB firmware installer
+
+The installer is available at [install/](https://matviienkop.github.io/spurenleser/install/),
+[ru/install/](https://matviienkop.github.io/spurenleser/ru/install/) and
+[uk/install/](https://matviienkop.github.io/spurenleser/uk/install/). It uses
+Web Serial in desktop Chrome and Edge for the 16 MB LILYGO T-SIM7000G marked
+`20200415`. Confirm the marking before choosing the serial port.
+
+The [firmware Pages site](https://matviienkop.github.io/spurenleser-firmware/)
+publishes the latest successful firmware build. The installer fetches the
+manifest for the chosen mode and verifies all file sizes and SHA-256 digests
+before it opens a serial port. Espressif's pinned esptool-js v0.7.1 bundle
+performs the flash writes with full-chip erase disabled.
+
+The update mode checks the existing partition table before writing the factory
+application and resetting the OTA boot selection. First installation also writes
+the bootloader and the partition table. Both modes leave the NVS and telemetry
+partitions out of the flash write list. Firmware 0.12.0+ generates credentials and registers after owner and network
+setup. Follow the board setup guide linked on the installer page.
+
+## Web demo
+
+The site serves a read-only build of the web app with synthetic data at
+[demo/](https://matviienkop.github.io/spurenleser/demo/). It makes no API
+requests. Rebuild it after web app changes and commit the result:
+
+```sh
+npm --prefix web-app run build:pages-demo
+```
+
 ## Build and preview
 
 Run from the root of the documentation repository with Python 3.10 or newer.
@@ -14,6 +44,7 @@ Run from the root of the documentation repository with Python 3.10 or newer.
 ```sh
 python3 website/build.py
 python3 website/check.py
+node --test website/test-installer.mjs
 python3 -m http.server 4173 --bind 127.0.0.1 --directory website/public
 ```
 
