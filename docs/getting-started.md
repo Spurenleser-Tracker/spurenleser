@@ -15,13 +15,15 @@ Google sign-in requires separate OAuth configuration. [Backend repository](https
 
 ## Prepare the tracker
 
-On a clean tracker, follow the firmware board setup guide to build the
-correct ESP32 image and install it by USB. Provision the board once using
-the backend's `tracker-admin` command and the firmware NVS preparation tool.
-The private JSON and generated NVS image identify that board. Store them
-outside the checkouts. On an existing tracker, follow the firmware guide
-for its current release before writing flash so the upgrade preserves its
-credentials, settings and journal. [Firmware repository](https://github.com/matviienkop/spurenleser-firmware#readme)
+Install the firmware on a supported board with the [USB installer](https://matviienkop.github.io/spurenleser/install/).
+On a clean board, choose first installation with firmware 0.12.0 or later.
+The board generates its keys automatically. Configure the owner and mobile
+network in Android 0.15.0+ or follow the website’s numbered SMS cards. Send
+`UPLOAD NOW`, wait for `GET CLOUD` to show `registered=1`, then retrieve the
+ID and code with owner-only `GET CLAIM` and enter them on the website.
+For an existing tracker with the `tracker_ota_v1` layout, choose the installer's
+update mode to preserve its credentials, settings and journal. Follow the firmware
+board setup guide if the installer rejects the partition table. [Firmware repository](https://github.com/matviienkop/spurenleser-firmware#readme)
 
 ## Connect Android
 

@@ -24,11 +24,11 @@
       "items": [
         {
           "title": "Check the last position",
-          "body": "See the last reported point on the map, when it was recorded and the reported battery or power status."
+          "body": "See the last reported point on the map, when it was recorded and the reported battery or power status. Map buttons show your own location, center the tracker and open a route to it in your navigation app."
         },
         {
           "title": "Review a route",
-          "body": "Choose a day and move the time slider to inspect recorded points along the route."
+          "body": "Pick a period and move the time slider along the route. Stops longer than three minutes appear as parking markers with their start, end and duration."
         },
         {
           "title": "Add a tracker over Bluetooth",
@@ -40,7 +40,7 @@
         },
         {
           "title": "Configure nearby or remotely",
-          "body": "Change tracker settings over authenticated Bluetooth or through the server command queue. The server stores the latest confirmed settings. The app can also prepare an SMS draft that you send yourself."
+          "body": "Change tracker settings over authenticated Bluetooth or through the server command queue, or apply a saved tracking profile. The server stores the latest confirmed settings. The app can also prepare an SMS draft that you send yourself."
         },
         {
           "title": "Choose your map",
@@ -49,32 +49,41 @@
       ]
     },
     "screenshots": {
-      "title": "Android screenshots",
-      "notice": "The Android emulator shows the Russian interface. The tracker name, battery state and route are synthetic.",
+      "title": "Screenshots",
+      "notice": "The Android emulator and the web demo show the Russian interface. Tracker names, battery levels, routes and stops are synthetic.",
+      "demo": "Open the web demo",
       "items": [
         {
-          "title": "Map and tracker status",
-          "alt": "Android map with the last position marked and the tracker status panel above it on the left"
+          "title": "Map and map buttons",
+          "alt": "Android map with the tracker position, a status panel at the top and buttons for your location, the tracker, a route to it and zoom"
         },
         {
-          "title": "Route history",
-          "alt": "Recorded route on a map with a date selector and time slider"
+          "title": "Route history with stops",
+          "alt": "Route across Warsaw with three parking stop markers, a time slider and a stops button"
+        },
+        {
+          "title": "Stop list",
+          "alt": "Dialog listing three stops with start and end times and their duration"
+        },
+        {
+          "title": "Tracking profiles",
+          "alt": "Dialog with the active tracking profile and a second profile to apply"
         },
         {
           "title": "Device list",
-          "alt": "Device list with a compact tracker card and its reported status"
-        },
-        {
-          "title": "Tracker actions",
-          "alt": "Expanded tracker actions below the status panel on the map"
-        },
-        {
-          "title": "Rename a tracker",
-          "alt": "Dialog with a tracker name field and buttons to cancel or save"
+          "alt": "Device list with an online and an offline tracker, last contact time and battery level"
         },
         {
           "title": "History in landscape",
-          "alt": "Landscape route history with a top panel and navigation on the right"
+          "alt": "Landscape route history with the panel on the left, map buttons and navigation on the right"
+        },
+        {
+          "title": "Web app: last position",
+          "alt": "Web app map with the tracker position, a side navigation bar and a tracker card with battery, speed and coordinates"
+        },
+        {
+          "title": "Web app: history and stops",
+          "alt": "Web app history panel with a date range and stop list next to a route with parking markers"
         }
       ]
     },
@@ -259,11 +268,11 @@
       "items": [
         {
           "title": "Посмотреть последние координаты",
-          "body": "На карте видна последняя полученная точка. Рядом указаны время записи, заряд или источник питания по данным трекера."
+          "body": "Последняя точка на карте, время её записи и состояние батареи или питания. Кнопки на карте показывают ваше местоположение, центрируют трекер и открывают маршрут до него в навигаторе."
         },
         {
           "title": "Просмотреть маршрут",
-          "body": "Выберите день и перемещайте ползунок времени, чтобы посмотреть записанные точки на маршруте."
+          "body": "Выберите период и двигайте ползунок времени по маршруту. Стоянки дольше трёх минут отмечены значками с началом, концом и длительностью."
         },
         {
           "title": "Добавить трекер через Bluetooth",
@@ -275,7 +284,7 @@
         },
         {
           "title": "Настроить рядом или удалённо",
-          "body": "Меняйте настройки трекера через защищённое подключение Bluetooth или очередь команд на сервере. Сервер хранит последние подтверждённые настройки. Приложение также может подготовить SMS, которое вы отправите сами."
+          "body": "Меняйте настройки трекера по защищённому Bluetooth или через очередь команд на сервере либо применяйте сохранённый профиль слежения. Сервер хранит последние подтверждённые настройки. Приложение также может подготовить SMS, которое вы отправите сами."
         },
         {
           "title": "Выбрать карту",
@@ -284,32 +293,41 @@
       ]
     },
     "screenshots": {
-      "title": "Скриншоты приложения Android",
-      "notice": "Снимки сделаны в эмуляторе Android с русским интерфейсом. Название трекера, уровень заряда и маршрут вымышлены.",
+      "title": "Скриншоты",
+      "notice": "Эмулятор Android и веб-демо показывают русский интерфейс. Названия трекеров, заряд, маршруты и стоянки вымышлены.",
+      "demo": "Открыть веб-демо",
       "items": [
         {
-          "title": "Карта и состояние трекера",
-          "alt": "Карта Android с отметкой последних координат и панелью состояния трекера над картой слева"
+          "title": "Карта и кнопки карты",
+          "alt": "Карта Android с позицией трекера, панелью состояния сверху и кнопками: моё местоположение, трекер, маршрут до трекера и масштаб"
         },
         {
-          "title": "История маршрута",
-          "alt": "Маршрут на карте, выбор даты и ползунок времени"
+          "title": "История маршрута со стоянками",
+          "alt": "Маршрут по Варшаве с тремя значками стоянок, ползунком времени и кнопкой стоянок"
+        },
+        {
+          "title": "Список стоянок",
+          "alt": "Диалог с тремя стоянками, временем начала и конца и длительностью"
+        },
+        {
+          "title": "Профили слежения",
+          "alt": "Диалог с активным профилем слежения и вторым профилем, который можно применить"
         },
         {
           "title": "Список устройств",
-          "alt": "Список устройств с компактной карточкой трекера и его состоянием"
-        },
-        {
-          "title": "Действия с трекером",
-          "alt": "Развёрнутое меню действий под панелью состояния трекера на карте"
-        },
-        {
-          "title": "Переименование трекера",
-          "alt": "Диалог с полем имени трекера и кнопками отмены и сохранения"
+          "alt": "Список устройств с трекером на связи и трекером офлайн, временем последней связи и зарядом"
         },
         {
           "title": "История в альбомной ориентации",
-          "alt": "История маршрута в альбомной ориентации с панелью сверху и навигацией справа"
+          "alt": "История маршрута в альбомной ориентации с панелью слева, кнопками карты и навигацией справа"
+        },
+        {
+          "title": "Веб-приложение: последняя позиция",
+          "alt": "Карта веб-приложения с позицией трекера, боковой навигацией и карточкой трекера с зарядом, скоростью и координатами"
+        },
+        {
+          "title": "Веб-приложение: история и стоянки",
+          "alt": "Панель истории веб-приложения с периодом и списком стоянок рядом с маршрутом и значками стоянок"
         }
       ]
     },
@@ -494,11 +512,11 @@
       "items": [
         {
           "title": "Переглянути останні координати",
-          "body": "На мапі видно останню отриману точку. Поруч показано час запису, заряд або джерело живлення за даними трекера."
+          "body": "Остання точка на мапі, час її запису та стан батареї або живлення. Кнопки на мапі показують ваше місцезнаходження, центрують трекер і відкривають маршрут до нього в навігаторі."
         },
         {
           "title": "Переглянути маршрут",
-          "body": "Оберіть день і пересувайте повзунок часу, щоб переглянути записані точки маршруту."
+          "body": "Виберіть період і рухайте повзунок часу маршрутом. Стоянки, довші за три хвилини, позначено значками з початком, кінцем і тривалістю."
         },
         {
           "title": "Додати трекер через Bluetooth",
@@ -510,7 +528,7 @@
         },
         {
           "title": "Налаштувати поруч або віддалено",
-          "body": "Змінюйте налаштування трекера через захищене з’єднання Bluetooth або чергу команд на сервері. Сервер зберігає останні підтверджені налаштування. Застосунок також може підготувати SMS, яке ви надішлете самі."
+          "body": "Змінюйте налаштування трекера захищеним Bluetooth або через чергу команд на сервері чи застосовуйте збережений профіль стеження. Сервер зберігає останні підтверджені налаштування. Застосунок також може підготувати SMS, яке ви надішлете самі."
         },
         {
           "title": "Вибрати мапу",
@@ -519,32 +537,41 @@
       ]
     },
     "screenshots": {
-      "title": "Знімки екрана застосунку Android",
-      "notice": "Знімки зроблено в емуляторі Android із російськомовним інтерфейсом. Назва трекера, рівень заряду й маршрут вигадані.",
+      "title": "Знімки екрана",
+      "notice": "Емулятор Android і веб-демо показують російськомовний інтерфейс. Назви трекерів, заряд, маршрути й стоянки вигадані.",
+      "demo": "Відкрити веб-демо",
       "items": [
         {
-          "title": "Мапа і стан трекера",
-          "alt": "Мапа Android із позначкою останніх координат і панеллю стану трекера над мапою ліворуч"
+          "title": "Мапа і кнопки мапи",
+          "alt": "Мапа Android із позицією трекера, панеллю стану вгорі та кнопками: моє місцезнаходження, трекер, маршрут до трекера й масштаб"
         },
         {
-          "title": "Історія маршруту",
-          "alt": "Маршрут на мапі, вибір дати й повзунок часу"
+          "title": "Історія маршруту зі стоянками",
+          "alt": "Маршрут Варшавою з трьома позначками стоянок, повзунком часу й кнопкою стоянок"
+        },
+        {
+          "title": "Список стоянок",
+          "alt": "Діалог із трьома стоянками, часом початку й кінця та тривалістю"
+        },
+        {
+          "title": "Профілі стеження",
+          "alt": "Діалог з активним профілем стеження і другим профілем, який можна застосувати"
         },
         {
           "title": "Список пристроїв",
-          "alt": "Список пристроїв із компактною карткою трекера та його станом"
-        },
-        {
-          "title": "Дії з трекером",
-          "alt": "Розгорнуте меню дій під панеллю стану трекера на мапі"
-        },
-        {
-          "title": "Перейменування трекера",
-          "alt": "Діалог із полем назви трекера й кнопками скасування та збереження"
+          "alt": "Список пристроїв із трекером на зв'язку й трекером офлайн, часом останнього зв'язку та зарядом"
         },
         {
           "title": "Історія в альбомній орієнтації",
-          "alt": "Історія маршруту в альбомній орієнтації з панеллю вгорі й навігацією праворуч"
+          "alt": "Історія маршруту в альбомній орієнтації з панеллю ліворуч, кнопками мапи й навігацією праворуч"
+        },
+        {
+          "title": "Вебзастосунок: остання позиція",
+          "alt": "Мапа вебзастосунку з позицією трекера, бічною навігацією та карткою трекера із зарядом, швидкістю й координатами"
+        },
+        {
+          "title": "Вебзастосунок: історія і стоянки",
+          "alt": "Панель історії вебзастосунку з періодом і списком стоянок поруч із маршрутом і позначками стоянок"
         }
       ]
     },
