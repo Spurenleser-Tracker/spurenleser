@@ -1,4 +1,4 @@
-import type { Device, Event, Session, Commands, Sms } from "./types";
+import type { Device, Event, Parking, Session, Commands, Sms } from "./types";
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -94,5 +94,29 @@ export function readSession(): Session | null {
 export const devicePath = (id: string, suffix = "") =>
   `/devices/${encodeURIComponent(id)}${suffix}`;
 export type SmsPage = { messages: Sms[]; next_before: string; next_id: string };
-export type HistoryPage = { events: Event[]; next_cursor: string };
+type HistoryPage = { parking?: Parking[]; events: Event[]; next_cursor: string };
+export async function fetchHistory(
+  id: string,
+  range: { from: string; to: string },
+  token: string,
+  signal: AbortSignal,
+) {
+  const events: Event[] = [];
+  let parking: Parking[] | undefined;
+  const params = new URLSearchParams({ ...range, limit: "500", parking: "1" });
+  while (true) {
+    signal.throwIfAborted();
+    const page = await request<HistoryPage>(
+      devicePath(id, "/history?" + params),
+      token,
+      undefined,
+      signal,
+    );
+    events.push(...page.events);
+    if (params.has("parking")) parking = page.parking;
+    if (!page.next_cursor) return { events, parking };
+    params.delete("parking");
+    params.set("cursor", page.next_cursor);
+  }
+}
 export type { Commands };

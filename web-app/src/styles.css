@@ -595,6 +595,7 @@ select {
 .tracker-options button svg {
   flex: none;
 }
+.tracker-options .add-tracker { color: var(--accent); }
 .tracker-options button:hover {
   background-color: color-mix(in srgb, var(--ink) 9%, var(--inset));
 }
@@ -1133,13 +1134,6 @@ select {
   .top-actions {
     gap: 0;
   }
-  .add-button {
-    padding: 10px;
-    width: 44px;
-  }
-  .add-button span {
-    display: none;
-  }
   .topbar .icon-button {
     width: 40px;
   }
@@ -1405,29 +1399,33 @@ select {
   user-select: all;
 }
 
-.sms-commands ol {
-  list-style: none;
-  padding: 0;
+.sms-command, .sms-sequence, .sms-guide form {
   display: grid;
-  gap: 10px;
+  gap: 12px;
+  min-width: 0;
 }
-.sms-commands li {
+.sms-command {
   border: 1px solid var(--line);
-  border-radius: 12px;
   padding: 12px;
+  border-radius: 12px;
 }
-.sms-command-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
+.sms-command pre { margin: 0; font-size: .9rem; }
+.sms-command [role="status"]:empty { display: none; }
+.sms-guide textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--inset);
+  color: var(--ink);
+  font: inherit;
 }
-.sms-commands pre {
-  margin: 10px 0 0;
-}
-.sms-commands [role="status"]:empty {
-  display: none;
-}
+.sms-progress { display: flex; align-items: center; gap: 12px; }
+.sms-progress progress { flex: 1; min-width: 0; accent-color: var(--accent); }
+.sms-sequence p { margin: 0; }
+.sms-sequence .actions { flex-wrap: wrap; }
+.sms-guide .button { white-space: normal; }
 
 .history-filters { display: grid; gap: 12px; margin-bottom: 12px; }
 .history-presets { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1443,6 +1441,16 @@ select {
   padding: 0;
   margin: 0;
 }
+.stop-list li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 8px;
+  padding: 6px 0;
+}
+.stop-list li + li { border-top: 1px solid var(--line); }
+.stop-list .stop-icon { margin-top: 6px; }
+.stop-list strong { display: block; padding: 6px 8px 0; font-size: .875rem; }
+.map-canvas button.stop-icon { z-index: 2; }
 .stop-list button {
   display: flex;
   gap: 12px;
@@ -1504,8 +1512,6 @@ select {
 .share-row .muted { font-size: .8125rem; }
 
 @media (min-width: 640px) and (max-width: 799px) {
-  .add-button span { display: none; }
-  .add-button { padding: 10px; }
 }
 
 .route-point {

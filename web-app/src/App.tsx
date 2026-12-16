@@ -19,7 +19,7 @@ import {
   devicePath,
   optionalEvent,
   request,
-  type HistoryPage,
+  fetchHistory,
   type SmsPage,
 } from "./api";
 import {
@@ -32,10 +32,10 @@ import {
 import {
   coordinates,
   duration,
+  parkingRows,
   historyRange,
   number,
   readLocation,
-  stops,
   type Stop,
   type Commands,
   type Device,
@@ -141,11 +141,12 @@ export function Dashboard({
   const selectedIndex = deviceList.findIndex((d) => d.id === location.device);
   const selected = deviceList[selectedIndex];
   const viewer = selected?.access === "viewer";
+  const external = !!selected?.protocol;
   const [shareId, setShareId] = useState("");
   const [pickerOpen, setPickerOpen] = useState(false);
   const pickerToggle = useRef<HTMLButtonElement>(null);
   const pickerList = useRef<HTMLDivElement>(null);
-  const canChoose = !!selected && deviceList.length > 1;
+  const canChoose = !!selected && (!demo || deviceList.length > 1);
 
   useEffect(() => {
     setPickerOpen(false);
@@ -212,38 +213,18 @@ export function Dashboard({
     position = selected ? positions[selected.id] : null,
     battery = batteryQuery.data;
   const range = useMemo(() => historyRange(location.from, location.to), [location.from, location.to]);
-  const history = useInfiniteQuery({
+  const history = useQuery({
     queryKey: ["history", selected?.id, range.from, range.to],
     enabled: !!selected && location.panel === "history",
-    initialPageParam: "",
-    queryFn: ({ pageParam, signal }): Promise<HistoryPage> =>
+    queryFn: ({ signal }) =>
       demo
-        ? Promise.resolve({
-            events: demoHistory(selected!.id, range.from, range.to),
-            next_cursor: "",
-          })
-        : request(
-            devicePath(
-              selected!.id,
-              "/history?" +
-                new URLSearchParams({
-                  ...range,
-                  limit: "500",
-                  ...(pageParam ? { cursor: pageParam } : {}),
-                }),
-            ),
-            token,
-            undefined,
-            signal,
-          ),
-    getNextPageParam: (page) => page.next_cursor || undefined,
+        ? demoHistory(selected!.id, range.from, range.to)
+        : fetchHistory(selected!.id, range, token, signal),
   });
   const route = useMemo(
     () =>
       location.panel === "history"
-        ? history.data?.pages
-            .flatMap((p) => p.events)
-            .filter((e) => coordinates(e)) || []
+        ? history.data?.events.filter((e) => coordinates(e)) || []
         : [],
     [history.data, location.panel],
   );
@@ -269,7 +250,7 @@ export function Dashboard({
   }, [playing, route.length]);
   const commands = useQuery({
     queryKey: ["commands", selected?.id],
-    enabled: !!selected && !viewer && location.panel === "device",
+    enabled: !!selected && !viewer && !external && location.panel === "device",
     queryFn: ({ signal }) =>
       demo
         ? Promise.resolve(demoCommands)
@@ -283,7 +264,7 @@ export function Dashboard({
   });
   const sms = useInfiniteQuery({
     queryKey: ["sms", selected?.id],
-    enabled: !!selected && !viewer && location.panel === "messages",
+    enabled: !!selected && !viewer && !external && location.panel === "messages",
     initialPageParam: { before: "", id: "" },
     queryFn: ({ pageParam, signal }): Promise<SmsPage> =>
       demo
@@ -301,7 +282,7 @@ export function Dashboard({
   });
   const diagnostics = useQuery({
     queryKey: ["diagnostics", selected?.id],
-    enabled: !!selected && !viewer && location.panel === "diagnostics",
+    enabled: !!selected && !viewer && !external && location.panel === "diagnostics",
     queryFn: ({ signal }) =>
       demo
         ? Promise.resolve({
@@ -310,8 +291,8 @@ export function Dashboard({
                 ...demoBattery(selected!.id),
                 type: "boot",
                 data: {
-                  firmware: "0.11.0",
-                  board_id: "lilygo_t_sim7000g_20200415",
+                  firmware: "0.13.7",
+                  board_id: selected!.id.endsWith("2") ? "lilygo_t_call_a7670_v1_0" : "lilygo_t_sim7000g_20200415",
                 },
               },
             ],
@@ -328,9 +309,9 @@ export function Dashboard({
   );
   useEffect(() => {
     if (demo && placesOpen) navigate({ panel: "map" });
-    if (viewer && ["device", "messages", "diagnostics"].includes(location.panel))
+    if ((viewer && location.panel === "device") || ((viewer || external) && ["messages", "diagnostics"].includes(location.panel)))
       navigate({ panel: "map" });
-  }, [viewer, location.panel, navigate, demo, placesOpen]);
+  }, [viewer, external, location.panel, navigate, demo, placesOpen]);
   const panelOpen = location.panel !== "map";
   const at = route.length ? route[selectedPoint] : position;
   const date = (value: string | null | undefined) =>
@@ -340,19 +321,22 @@ export function Dashboard({
           timeStyle: "short",
         })
       : "—";
-  const stopList = useMemo(() => stops(route), [route]);
+  const stopList = useMemo(() => parkingRows(route, history.data?.parking), [route, history.data?.parking]);
+  const stopRows = useRef(new Map<number, HTMLLIElement>());
   const stopText = (s: Stop) =>
     `${s.from ? date(s.from) : t("beforePeriod")} – ${date(s.to)}` +
     (s.from ? ` (${duration(Date.parse(s.to) - Date.parse(s.from), t("hoursShort"), t("minutesShort"))})` : "");
   const stopMarkers = useMemo(
-    () => stopList.map((s) => ({ at: s.at, index: s.index, label: `${t("stop")}: ${stopText(s)}` })),
+    () => stopList.map(({ at, visits }) => ({
+      at,
+      index: visits[0].index,
+      label: visits.length === 1 ? `${t("stop")}: ${stopText(visits[0])}` : `${t("visits")} · ${visits.length}`,
+    })),
     [stopList, language],
   );
   const batteryPercent = number(battery?.data.battery_percent);
   const speed = number(at?.data.speed_kmh);
   const selectedCoordinates = coordinates(at);
-  const stale =
-    !!at?.recorded_at && Date.now() - Date.parse(at.recorded_at) > 1800000;
   const navigation: Panel[] = [
     "devices",
     "history",
@@ -362,7 +346,7 @@ export function Dashboard({
     "places",
     "profile",
   ];
-  const navButtons = (items: Panel[]) => items.filter((panel) => !(demo && panel === "places") && (!viewer || !["device", "messages", "diagnostics"].includes(panel)))
+  const navButtons = (items: Panel[]) => items.filter((panel) => !(demo && panel === "places") && (!viewer || panel !== "device") && (!(viewer || external) || !["messages", "diagnostics"].includes(panel)))
     .map((panel) => (
       <button
         key={panel}
@@ -403,6 +387,9 @@ export function Dashboard({
         onStop={(index) => {
           setPlaying(false);
           setPoint(index);
+          const row = stopRows.current.get(index);
+          row?.scrollIntoView({ block: "nearest" });
+          row?.querySelector("button")?.focus({ preventScroll: true });
         }}
         focusKey={focusKey}
         panels={panels}
@@ -440,15 +427,6 @@ export function Dashboard({
               setFocusKey((k) => k + 1);
             }}
           />
-          <Button
-            icon="plus"
-            className="primary add-button"
-            aria-label={t("add")}
-            onClick={() => setAction("claim")}
-            disabled={demo}
-          >
-            {t("add")}
-          </Button>
           <nav className="nav-rail top-nav" aria-label={t("map")}>
             {navButtons(["history", "devices", ...navigation.slice(2)])}
           </nav>
@@ -507,11 +485,11 @@ export function Dashboard({
                     <code>{selected.id}</code>
                     {selected.sim_phone && <span>{selected.sim_phone}</span>}
                   </div>
-                  <div className="mobile-device-actions">
+                  {!external && <div className="mobile-device-actions">
                     {(["messages", "diagnostics"] as const).map((panel) => (
                       <IconButton key={panel} icon={panel} label={t(panel)} title={t(panel)} onClick={() => navigate({ panel })} />
                     ))}
-                  </div>
+                  </div>}
                 </>
               ) : (
                 <div>
@@ -581,7 +559,7 @@ export function Dashboard({
                             </span>
                             <span className="device-copy">
                               <strong>{d.name}</strong>
-                              <span>{d.access === "viewer" && t("viewer") + " · "}{connectionText(d)}</span>
+                              <span>{d.access === "viewer" && t("viewer") + " · "}{d.protocol && d.protocol.toUpperCase() + " · "}{connectionText(d)}</span>
                               <span>
                                 {failed
                                   ? t("error")
@@ -698,37 +676,36 @@ export function Dashboard({
                             {t("stops")} <span className="muted">{stopList.length}</span>
                           </h3>
                           <ol className="stop-list">
-                            {stopList.map((s) => (
-                              <li key={s.index}>
-                                <button
-                                  type="button"
-                                  className={s.index === selectedPoint ? "active" : ""}
-                                  onClick={() => {
-                                    setPlaying(false);
-                                    setPoint(s.index);
-                                  }}
-                                >
-                                  <span className="stop-icon">P</span>
-                                  <span>{stopText(s)}</span>
-                                </button>
+                            {stopList.map(({ visits, total }) => (
+                              <li key={visits[0].index} ref={(row) => {
+                                const index = visits[0].index;
+                                if (row) stopRows.current.set(index, row);
+                                else stopRows.current.delete(index);
+                              }}>
+                                <span className="stop-icon">P</span>
+                                <div>
+                                  {visits.length > 1 && <strong>{t("visits")} · {visits.length}
+                                    {total != null && ` · ${duration(total, t("hoursShort"), t("minutesShort"))}`}
+                                  </strong>}
+                                  {visits.map((s) => (
+                                    <button
+                                      key={s.index}
+                                      type="button"
+                                      className={s.index === selectedPoint ? "active" : ""}
+                                      onClick={() => {
+                                        setPlaying(false);
+                                        setPoint(s.index);
+                                      }}
+                                    >
+                                      {stopText(s)}
+                                    </button>
+                                  ))}
+                                </div>
                               </li>
                             ))}
                           </ol>
                         </section>
                       )}
-                    </>
-                  )}
-                  {history.hasNextPage && (
-                    <>
-                      <p className="muted">{t("partial")}</p>
-                      <Button
-                        disabled={history.isFetchingNextPage}
-                        onClick={() => void history.fetchNextPage()}
-                      >
-                        {history.isFetchingNextPage
-                          ? t("loading")
-                          : t("loadMore")}
-                      </Button>
                     </>
                   )}
                 </>
@@ -849,14 +826,9 @@ export function Dashboard({
                   {t("lastSeen")} ·{" "}
                   {selected.last_seen_at ? date(selected.last_seen_at) : "—"}
                 </span>
-                <span>
-                  {location.panel === "history"
-                    ? t("route")
-                    : stale
-                      ? t("stale")
-                      : t("lastPosition")}{" "}
-                  · {date(at?.recorded_at)}
-                </span>
+                {location.panel === "history" && (
+                  <span>{t("route")} · {date(at?.recorded_at)}</span>
+                )}
               </div>
               {!viewer && (
                 <div className="summary-actions">
@@ -887,6 +859,13 @@ export function Dashboard({
                     role="group"
                     aria-label={t("devices")}
                   >
+                    {!demo && <button type="button" className="add-tracker" onClick={() => {
+                      setPickerOpen(false);
+                      pickerToggle.current?.focus({ preventScroll: true });
+                      setAction("claim");
+                    }}>
+                      <span>{t("add")}</span><Icon name="plus" />
+                    </button>}
                     {deviceList.map((device) => (
                       <button
                         type="button"

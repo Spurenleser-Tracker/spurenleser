@@ -1,6 +1,8 @@
+import {checkReply, readImei} from "../src/smsSetup";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { stops, duration, smsSettingsCommands, snapshotTiming, sameTiming, timingValid, coordinates, dayRange, historyRange, recentRange, readLocation, type Event } from "../src/types";
-import { ApiError, devices, optionalEvent, request } from "../src/api";
+import { parkingRows, stops, duration, smsSettingsCommands, snapshotTiming, sameTiming, timingValid, coordinates, dayRange, historyRange, recentRange, readLocation, type Event } from "../src/types";
+import { ApiError, devices, fetchHistory, optionalEvent, request } from "../src/api";
+import { demoDevices, demoHistory } from "../src/demo";
 import { dictionaries } from "../src/i18n";
 afterEach(() => vi.unstubAllGlobals());
 const json = (value: unknown, status = 200) =>
@@ -24,6 +26,39 @@ describe("API contract", () => {
     expect(fetch.mock.calls[1][1].headers.Authorization).toBe(
       "Bearer usr_test",
     );
+  });
+  const range = historyRange("2026-12-16T00:00Z", "2026-12-17T00:00Z");
+  it("loads the whole route in order for the same tracker and range", async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(json({ events: [{ seq: 1 }], parking: [], next_cursor: "abc" }))
+      .mockResolvedValueOnce(json({ events: [{ seq: 2 }], next_cursor: "def" }))
+      .mockResolvedValueOnce(json({ events: [{ seq: 3 }], next_cursor: "" }));
+    vi.stubGlobal("fetch", fetch);
+    const route = await fetchHistory("car", range, "usr_test", new AbortController().signal);
+    expect(route.parking).toEqual([]);
+    expect(route.events).toEqual([{ seq: 1 }, { seq: 2 }, { seq: 3 }]);
+    const path = "/v1/devices/car/history?" + new URLSearchParams({ ...range, limit: "500" });
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      path + "&parking=1", path + "&cursor=abc", path + "&cursor=def",
+    ]);
+  });
+  it("stops paging when the selected range changes", async () => {
+    const controller = new AbortController();
+    const fetch = vi.fn().mockImplementationOnce(() => {
+      controller.abort();
+      return json({ events: [], next_cursor: "abc" });
+    });
+    vi.stubGlobal("fetch", fetch);
+    await expect(fetchHistory("car", range, "usr_test", controller.signal))
+      .rejects.toMatchObject({ name: "AbortError" });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+  it("reports a later page error instead of returning a truncated route", async () => {
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(json({ events: [{ seq: 1 }], next_cursor: "abc" }))
+      .mockResolvedValueOnce(json({ error: "request_failed" }, 503)));
+    await expect(fetchHistory("car", range, "usr_test", new AbortController().signal))
+      .rejects.toMatchObject({ status: 503 });
   });
   it("does not turn denied/missing devices into empty telemetry", async () => {
     vi.stubGlobal(
@@ -79,8 +114,8 @@ describe("map and localization", () => {
     expect(+new Date(range.to) - +new Date(range.from)).toBe(23 * 3600000);
     expect(() => dayRange("2026-02-31")).toThrow();
   });
-  it("ships the same keys in all three languages", () => {
-    for (const locale of ["ru", "uk"] as const)
+  it("ships the same keys in every supported language", () => {
+    for (const locale of ["ru", "uk", "de"] as const)
       expect(Object.keys(dictionaries[locale]).sort()).toEqual(
         Object.keys(dictionaries.en).sort(),
       );
@@ -149,6 +184,17 @@ describe("timing profiles", () => {
 });
 
 describe("stops", () => {
+  it("keeps repeat visits selectable in the offline Pages demo", () => {
+    const { from, to } = recentRange(7);
+    for (const device of demoDevices) {
+      const { events, parking } = demoHistory(device.id, from, to);
+      const rows = parkingRows(events, parking);
+      expect(rows[0].visits.length).toBeGreaterThanOrEqual(4);
+      expect(rows[0].total).toBeGreaterThan(0);
+      expect(rows.flatMap(row => row.visits)).toHaveLength(stops(events).length);
+      expect(new Set(rows.map(row => row.at.join(","))).size).toBe(rows.length);
+    }
+  });
   const point = (id: string, at: string, stop?: string): Event => ({
     event_id: id,
     device: "d",
@@ -157,6 +203,14 @@ describe("stops", () => {
     received_at: at,
     data: { latitude: 52.3, longitude: 21.1 },
     ...(stop ? { stop: { first: stop, latitude: 52.31, longitude: 21.09 } } : {}),
+  });
+  it("links server visits to route indices and skips unavailable events", () => {
+    const to = "2026-12-16T12:00Z";
+    const route = [point("x", to), point("y", to)];
+    const visits = ["y", "missing"].map(event_id => ({ event_id, from: null, to, duration_ms: null }));
+    const rows = parkingRows(route, [{ latitude: 52, longitude: 21, visits, visit_count: 2, total_ms: null }]);
+    expect(rows[0].visits.map(v => v.index)).toEqual([1]);
+    expect(parkingRows(route, [])).toEqual([]);
   });
   it("pairs the latest point of a stop with its first point and skips short stops", () => {
     const route = [
@@ -172,5 +226,30 @@ describe("stops", () => {
     ]);
     expect(duration(86 * 60000, "h", "min")).toBe("1 h 26 min");
     expect(duration(4 * 60000, "h", "min")).toBe("4 min");
+  });
+});
+
+describe("manual tracker replies", () => {
+  const target = {host:"tracker.example",port:5027};
+  it("checks combined and individual Teltonika settings", () => {
+    const step = {kind:"VERIFY",command:"  getparam 2004;2005;2006"} as const;
+    expect(checkReply(step,"Param ID:2004 Value:tracker.example;2005:5027;2006:0",target)).toBe("ok");
+    expect(checkReply(step,"Param ID:2004 Value:tracker.example;2005:5027",target)).toBe("wrongReply");
+    expect(checkReply({...step,command:"  getparam 2006"},"Param ID:2006 Value:1",target)).toBe("wrongServer");
+    expect(checkReply({kind:"SERVER",command:"  setparam 2004:tracker.example;2005:5027;2006:0"},
+      "New value 2004:tracker.example;2005:5027;2006:0",target)).toBe("ok");
+  });
+  it("checks Ruptela IP, port and mode", () => {
+    const step = {kind:"VERIFY",command:" getapn"} as const;
+    const body = "APN: internet IP1: 192.0.2.1 Port1: 5027 TCP/UDP: 0";
+    expect(checkReply(step,body,{host:"192.0.2.1",port:5027})).toBe("ok");
+    expect(checkReply(step,body,target)).toBe("wrongServer");
+  });
+  it("rejects unrelated numbers, malformed claims and wrong APNs", () => {
+    expect(readImei("phone:123456789012345")).toBe("");
+    expect(readImei("123456789012345")).toBe("123456789012345");
+    expect(checkReply({kind:"CLAIM",command:"GET CLAIM"},"OK id=001122334455 claim=bad",target)).toBe("wrongReply");
+    expect(checkReply({kind:"VERIFY",command:"GET NETWORK"},"OK apn=bad server=https://gps.example user=- pass_set=0",
+      {host:"https://gps.example",apn:"internet"})).toBe("wrongServer");
   });
 });

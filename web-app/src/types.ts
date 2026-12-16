@@ -12,14 +12,27 @@ export interface OperatorProfile {
   password: string;
   source: string;
   note: string;
+  notes?: Record<string, string>;
 }
 export interface OperatorCatalog {
   version: string;
   verified_at: string;
   profiles: OperatorProfile[];
 }
+export interface SmsStep {
+  kind: "READ" | "APN" | "SERVER" | "VERIFY" | "OWNER" | "UPLOAD" | "CLOUD" | "CLAIM";
+  command: string;
+}
 export interface Device {
   access?: "viewer";
+  protocol?: "teltonika" | "gt06" | "ruptela";
+  model?: string;
+  setup_hint?: string;
+  manual_url?: string;
+  tcp_host?: string;
+  tcp_port?: number;
+  setup_sms?: string[];
+  setup_steps?: SmsStep[];
   id: string;
   name: string;
   created_at: string;
@@ -29,6 +42,15 @@ export interface Device {
   offline_after?: string | null;
   expected_send_seconds?: number;
   tracking_mode?: string;
+}
+export interface ExternalModel {
+  model: string;
+  brand: string;
+  protocol: string;
+  query_sms: string;
+  available: boolean;
+  setup_hint?: string;
+  manual_url: string;
 }
 export interface Event {
   event_id: string;
@@ -62,6 +84,28 @@ export function stops(route: Event[]): Stop[] {
   });
   return result;
 }
+export interface Parking {
+  latitude: number;
+  longitude: number;
+  visit_count: number;
+  total_ms: number | null;
+  visits: { event_id: string; from: string | null; to: string; duration_ms: number | null }[];
+}
+
+export function parkingRows(route: Event[], parking?: Parking[]) {
+  if (!parking) return stops(route).map(visit => ({ at: visit.at, visits: [visit], total: null }));
+  const indices = new Map(route.map((event, index) => [event.event_id, index]));
+  return parking.flatMap(spot => {
+    const at: Stop["at"] = [spot.latitude, spot.longitude];
+    const visits = spot.visits.flatMap(({ event_id, from, to }) => {
+      const index = indices.get(event_id);
+      return index === undefined ? [] : [{ from, to, at, index }];
+    });
+    const total = visits.length === spot.visit_count ? spot.total_ms : null;
+    return visits.length ? [{ at, visits, total }] : [];
+  });
+}
+
 export function duration(ms: number, hours: string, minutes: string) {
   const total = Math.round(ms / 60000);
   return total >= 60 ? `${Math.floor(total / 60)} ${hours} ${total % 60} ${minutes}` : `${total} ${minutes}`;
