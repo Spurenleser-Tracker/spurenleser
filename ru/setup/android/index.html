@@ -22,10 +22,10 @@
       <h1>Приложение Android</h1>
       <p class="lead">Если пользуетесь веб-клиентом, этот шаг необязателен. Нужны телефон с Android 8 или новее и компьютер с JDK 17, Git, Android SDK 35, Build Tools 35.0.0 и adb.</p>
       <p><a href="https://github.com/Spurenleser-Tracker/android/blob/main/docs/building.md">Документация проекта ↗</a></p>
-      <section><h2>1. Соберите отладочный APK</h2><p>Укажите путь к JDK 17 в JAVA_HOME, а к SDK в ANDROID_HOME. Примите лицензии SDK в Android Studio. Для OpenStreetMap ключ не нужен.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/android.git
-cd android
-./gradlew assembleDebug</code></pre></section><section><h2>2. Установите на телефон</h2><p>Включите отладку по USB и разрешите подключение компьютера. Подставьте вместо SERIAL идентификатор из adb devices. При несовпадении подписи соберите APK со старым ключом. Удаление приложения стирает локальные ключи Bluetooth.</p><pre tabindex="0"><code>adb devices
-adb -s SERIAL install -r app/build/outputs/apk/debug/app-debug.apk</code></pre></section><section><h2>3. Откройте карту</h2><p>До входа замените сервер по умолчанию своим HTTPS-адресом, например https://tracker.example.org, без /v1. Войдите под тем же аккаунтом, что и в веб-клиенте. Привязанный трекер появится автоматически. Если его нет, сверьте домен и аккаунт.</p></section>
+      <section><h2>1. Соберите подписанный APK</h2><p>Укажите путь к JDK 17 в JAVA_HOME, а к SDK в ANDROID_HOME. Примите лицензии SDK в Android Studio. Откройте клонированный проект в Android Studio. В меню Build → Generate Signed Bundle / APK → APK выберите или создайте хранилище ключей вне репозитория и выберите release. Сохраните резервную копию ключа для обновлений.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/android.git
+cd android</code></pre></section><section><h2>2. Установите на телефон</h2><p>Включите отладку по USB и разрешите подключение компьютера. Подставьте вместо SERIAL идентификатор из adb devices. Вместо APK_PATH укажите путь к подписанному APK. После установки отключите отладку по USB. При несовпадении подписи соберите APK со старым ключом. Удаление приложения стирает локальные ключи Bluetooth.</p><pre tabindex="0"><code>adb devices
+adb -s SERIAL install -r &quot;APK_PATH&quot;
+</code></pre></section><section><h2>3. Откройте карту</h2><p>До входа замените сервер по умолчанию своим HTTPS-адресом, например https://tracker.example.org, без /v1. Войдите под тем же аккаунтом, что и в веб-клиенте. Привязанный трекер появится автоматически. Если его нет, сверьте домен и аккаунт.</p></section>
       <a class="button primary" href="../../">На главную</a>
     </main>
   </div>

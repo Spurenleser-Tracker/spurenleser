@@ -29,7 +29,11 @@ sudo chown 999:999 &quot;$HOME/.config/spurenleser/secrets/mongo-keyfile&quot;</
 docker compose --env-file &quot;$ENV_FILE&quot; up -d --wait mongo
 docker compose --env-file &quot;$ENV_FILE&quot; exec mongo mongosh --quiet --eval &#x27;
   db.getSiblingDB(&quot;admin&quot;).auth(process.env.MONGO_INITDB_ROOT_USERNAME, process.env.MONGO_INITDB_ROOT_PASSWORD)
-  rs.initiate({_id:&quot;rs0&quot;,members:[{_id:0,host:&quot;mongo:27017&quot;}]})
+  if (!db.getSiblingDB(&quot;local&quot;).system.replset.findOne()) {
+    rs.initiate({_id:&quot;rs0&quot;,members:[{_id:0,host:&quot;mongo:27017&quot;}]})
+  }
+  for (let i = 0; i &lt; 60 &amp;&amp; !db.hello().isWritablePrimary; i++) sleep(1000)
+  if (!db.hello().isWritablePrimary) throw Error(&quot;No primary after 60 seconds&quot;)
 &#x27;</code></pre></section><section><h2>3. Проверьте API</h2><p>Запустите из каталога backend. Ожидайте HTTP 200 от /readyz. Если ответа нет, проверьте владельца mongo-keyfile и журналы последней командой. Оставьте порт 18088 доступным только локально.</p><pre tabindex="0"><code>ENV_FILE=&quot;$HOME/.config/spurenleser/secrets/backend.env&quot;
 docker compose --env-file &quot;$ENV_FILE&quot; up --build -d api
 curl -fi --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:18088/readyz

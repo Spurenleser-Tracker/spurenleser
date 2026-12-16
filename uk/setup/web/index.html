@@ -22,10 +22,17 @@
       <h1>Вебзастосунок і HTTPS</h1>
       <p class="lead">На сервері з першого кроку встановіть Caddy як системну службу. Спрямуйте домен на цей сервер і відкрийте вхідні TCP-порти 80 і 443.</p>
       <p><a href="https://github.com/Spurenleser-Tracker/spurenleser/blob/main/web-app/README.md">Документація проєкту ↗</a></p>
-      <section><h2>1. Зберіть вебклієнт</h2><p>Відкрийте новий термінал на сервері. Docker збере застосунок і запустить nginx на локальному порту 18888. Демо на GitHub Pages показує тестові дані.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/spurenleser.git
+      <section><h2>1. Зберіть вебклієнт</h2><p>Клонуйте репозиторій один раз. Для повторної збірки запустіть команду Compose з оновленого каталогу spurenleser. Docker збере застосунок і запустить nginx на локальному порту 18888. Демо на GitHub Pages показує тестові дані.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/spurenleser.git
 cd spurenleser
-docker build --build-arg VITE_USB_INSTALLER_URL=https://spurenleser-tracker.github.io/spurenleser/install/ -t tracker-web:local web-app
-docker run -d --name tracker-web --restart unless-stopped -p 127.0.0.1:18888:8080 tracker-web:local
+docker compose -p spurenleser-web -f - up --build -d &lt;&lt;&#x27;YAML&#x27;
+services:
+  web:
+    build:
+      context: ./web-app
+    restart: unless-stopped
+    ports:
+      - &quot;127.0.0.1:18888:8080&quot;
+YAML
 curl -I http://127.0.0.1:18888/</code></pre></section><section><h2>2. Налаштуйте маршрути</h2><p>Додайте блок до /etc/caddy/Caddyfile. Тут і далі замініть tracker.example.org своїм доменом. Caddy спрямує запити API на сервер і відкриє карту на тому самому домені.</p><pre tabindex="0"><code>tracker.example.org {
     @api path /v1 /v1/* /healthz /readyz
     handle @api {
