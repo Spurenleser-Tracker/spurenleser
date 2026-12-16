@@ -1,4 +1,4 @@
-const firmwareSite = "https://matviienkop.github.io/spurenleser-firmware/";
+const firmwareSite = "https://spurenleser-tracker.github.io/firmware/";
 const flasherUrl = "https://unpkg.com/esptool-js@0.7.1/bundle.js";
 const board = "lilygo_t_sim7000g_20200415";
 const layout = "tracker_ota_v1";
@@ -108,7 +108,7 @@ async function chooseFirmware(mode) {
         if (chosen === selection) {
             prepared = firmware;
             version.textContent = firmware.manifest.version;
-            source.href = `https://github.com/matviienkop/spurenleser-firmware/commit/${firmware.manifest.commit}`;
+            source.href = `https://github.com/Spurenleser-Tracker/firmware/commit/${firmware.manifest.commit}`;
             release.hidden = false;
             show("ready");
             button.disabled = !confirmed.checked;
