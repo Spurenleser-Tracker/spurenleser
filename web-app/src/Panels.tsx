@@ -111,7 +111,7 @@ function SmsSetupGuide() {
         <summary>{t("smsPrepare")}</summary>
         <p>{t("smsPrepareText")}</p>
         <p>{t("smsFirmware")}</p>
-        <p><a href={import.meta.env.VITE_USB_INSTALLER_URL || "https://matviienkop.github.io/spurenleser/install/"} target="_blank" rel="noreferrer">{t("usbInstaller")}</a></p>
+        <p><a href={import.meta.env.VITE_USB_INSTALLER_URL || "https://spurenleser-tracker.github.io/spurenleser/install/"} target="_blank" rel="noreferrer">{t("usbInstaller")}</a></p>
       </details>
       <details>
         <summary>{t("smsOwner")}</summary>

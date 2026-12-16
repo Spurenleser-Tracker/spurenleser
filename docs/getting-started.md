@@ -11,11 +11,11 @@ Follow the backend's development or deployment guide to run the API with a
 MongoDB replica set. For an actual tracker use an HTTPS address that both the
 phone and the SIM's mobile network can reach. Check that the backend's
 `/readyz` endpoint succeeds. The app can sign in with email and password.
-Google sign-in requires separate OAuth configuration. [Backend repository](https://github.com/matviienkop/spurenleser-backend#readme)
+Google sign-in requires separate OAuth configuration. [Backend repository](https://github.com/Spurenleser-Tracker/backend#readme)
 
 ## Prepare the tracker
 
-Install the firmware on a supported board with the [USB installer](https://matviienkop.github.io/spurenleser/install/).
+Install the firmware on a supported board with the [USB installer](https://spurenleser-tracker.github.io/spurenleser/install/).
 On a clean board, choose first installation with firmware 0.12.0 or later.
 The board generates its keys automatically. Configure the owner and mobile
 network in Android 0.15.0+ or follow the website’s numbered SMS cards. Send
@@ -23,7 +23,7 @@ network in Android 0.15.0+ or follow the website’s numbered SMS cards. Send
 ID and code with owner-only `GET CLAIM` and enter them on the website.
 For an existing tracker with the `tracker_ota_v1` layout, choose the installer's
 update mode to preserve its credentials, settings and journal. Follow the firmware
-board setup guide if the installer rejects the partition table. [Firmware repository](https://github.com/matviienkop/spurenleser-firmware#readme)
+board setup guide if the installer rejects the partition table. [Firmware repository](https://github.com/Spurenleser-Tracker/firmware#readme)
 
 ## Connect Android
 
@@ -35,7 +35,7 @@ board setup guide if the installer rejects the partition table. [Firmware reposi
    Enter or confirm the tracker SIM number and configure the carrier APN and
    roaming setting.
 4. Wait for the app to read back settings and confirm the device claim with
-   the backend. [Android user guide](https://github.com/matviienkop/spurenleser-android-client#readme)
+   the backend. [Android user guide](https://github.com/Spurenleser-Tracker/android#readme)
 
 ## Verify the first report
 

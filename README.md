@@ -1,6 +1,6 @@
 # Spurenleser
 
-[Project website](https://matviienkop.github.io/spurenleser/) · [Русский](https://matviienkop.github.io/spurenleser/ru/) · [Українська](https://matviienkop.github.io/spurenleser/uk/)
+[Project website](https://spurenleser-tracker.github.io/spurenleser/) · [Русский](https://spurenleser-tracker.github.io/spurenleser/ru/) · [Українська](https://spurenleser-tracker.github.io/spurenleser/uk/)
 
 Spurenleser is a self-hosted GPS tracking system. A LILYGO tracker records its
 position and sends events over cellular HTTPS. The Android app shows the latest
@@ -23,10 +23,10 @@ confirmed device settings.
 
 | Repository | Purpose |
 | --- | --- |
-| [Android client](https://github.com/matviienkop/spurenleser-android-client) | App build, user guide, account access, maps and Bluetooth onboarding |
-| [Backend](https://github.com/matviienkop/spurenleser-backend) | Spring Boot API, MongoDB, deployment and firmware publication |
-| [Tracker firmware](https://github.com/matviienkop/spurenleser-firmware) | ESP-IDF firmware for PCB 20200415, USB provisioning, commands and signed OTA |
-| [Project board](https://github.com/users/matviienkop/projects/2) | Issues and work across the repositories |
+| [Android client](https://github.com/Spurenleser-Tracker/android) | App build, user guide, account access, maps and Bluetooth onboarding |
+| [Backend](https://github.com/Spurenleser-Tracker/backend) | Spring Boot API, MongoDB, deployment and firmware publication |
+| [Tracker firmware](https://github.com/Spurenleser-Tracker/firmware) | ESP-IDF firmware for PCB 20200415, USB provisioning, commands and signed OTA |
+| [Project board](https://github.com/orgs/Spurenleser-Tracker/projects/1) | Issues and work across the repositories |
 
 This repository contains the shared guides. The original board-diagnostics
 sources are available in its Git history. No project-wide open-source license

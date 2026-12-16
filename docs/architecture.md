@@ -57,5 +57,5 @@ revision. The backend can confirm settings from either a command response or
 an assembled telemetry snapshot. Presence flags indicate whether secrets
 are set. Snapshots exclude PIN values, BLE keys and APN passwords.
 
-For interfaces and request formats see the [backend documentation](https://github.com/matviienkop/spurenleser-backend#readme)
-and the [firmware BLE protocol](https://github.com/matviienkop/spurenleser-firmware/blob/main/docs/ble-protocol.md).
+For interfaces and request formats see the [backend documentation](https://github.com/Spurenleser-Tracker/backend#readme)
+and the [firmware BLE protocol](https://github.com/Spurenleser-Tracker/firmware/blob/main/docs/ble-protocol.md).

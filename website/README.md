@@ -3,19 +3,19 @@
 The static website has pages in English, Russian and Ukrainian. GitHub Pages
 serves English at the project URL and the translations at `ru/` and `uk/`.
 
-- [English](https://matviienkop.github.io/spurenleser/)
-- [Russian](https://matviienkop.github.io/spurenleser/ru/)
-- [Ukrainian](https://matviienkop.github.io/spurenleser/uk/)
+- [English](https://spurenleser-tracker.github.io/spurenleser/)
+- [Russian](https://spurenleser-tracker.github.io/spurenleser/ru/)
+- [Ukrainian](https://spurenleser-tracker.github.io/spurenleser/uk/)
 
 ## USB firmware installer
 
-The installer is available at [install/](https://matviienkop.github.io/spurenleser/install/),
-[ru/install/](https://matviienkop.github.io/spurenleser/ru/install/) and
-[uk/install/](https://matviienkop.github.io/spurenleser/uk/install/). It uses
+The installer is available at [install/](https://spurenleser-tracker.github.io/spurenleser/install/),
+[ru/install/](https://spurenleser-tracker.github.io/spurenleser/ru/install/) and
+[uk/install/](https://spurenleser-tracker.github.io/spurenleser/uk/install/). It uses
 Web Serial in desktop Chrome and Edge for the 16 MB LILYGO T-SIM7000G marked
 `20200415`. Confirm the marking before choosing the serial port.
 
-The [firmware Pages site](https://matviienkop.github.io/spurenleser-firmware/)
+The [firmware Pages site](https://spurenleser-tracker.github.io/firmware/)
 publishes the latest successful firmware build. The installer fetches the
 manifest for the chosen mode and verifies all file sizes and SHA-256 digests
 before it opens a serial port. Espressif's pinned esptool-js v0.7.1 bundle
@@ -30,7 +30,7 @@ setup. Follow the board setup guide linked on the installer page.
 ## Web demo
 
 The site serves a read-only build of the web app with synthetic data at
-[demo/](https://matviienkop.github.io/spurenleser/demo/). It makes no API
+[demo/](https://spurenleser-tracker.github.io/spurenleser/demo/). It makes no API
 requests. Rebuild it after web app changes and commit the result:
 
 ```sh
@@ -65,7 +65,7 @@ python3 website/publish.py --publish
 ```
 
 The publisher builds and checks the current source, verifies that `origin`
-uses SSH for `matviienkop/spurenleser`, then creates or fast-forwards `gh-pages`.
+uses SSH for `Spurenleser-Tracker/spurenleser`, then creates or fast-forwards `gh-pages`.
 It skips the push when the generated files already match the branch. Use a GitHub account authorized to push and a commit email
 verified on that account. The publishing branch does not require merging the
 website source into the default branch.
@@ -75,7 +75,7 @@ repository's Pages publishing source once. Run this command with an
 authenticated GitHub CLI account that can administer Pages.
 
 ```sh
-gh api -X POST repos/matviienkop/spurenleser/pages \
+gh api -X POST repos/Spurenleser-Tracker/spurenleser/pages \
   -f 'build_type=legacy' -f 'source[branch]=gh-pages' -f 'source[path]=/'
 ```
 

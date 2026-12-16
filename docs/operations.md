@@ -13,8 +13,8 @@
 | A remote command stays queued | Wait for the next successful exchange. Check cellular connectivity and backoff. Read settings back after an ambiguous response before repeating the command. |
 | Battery percentage disappears on USB | The [board's sensing circuit](hardware.md#battery-and-external-power) can make charge unavailable on external power. Check voltage while running on battery. |
 
-Use the [Android user and testing guides](https://github.com/matviienkop/spurenleser-android-client#readme)
-for screen behavior and the [firmware commands and runtime guides](https://github.com/matviienkop/spurenleser-firmware#readme)
+Use the [Android user and testing guides](https://github.com/Spurenleser-Tracker/android#readme)
+for screen behavior and the [firmware commands and runtime guides](https://github.com/Spurenleser-Tracker/firmware#readme)
 for console and modem diagnostics.
 
 ## Updates and recovery
@@ -31,8 +31,8 @@ USB bootstrap described in the firmware OTA guide. Preserve the device's NVS,
 journal and partition layout and verify the active application after reboot.
 For backend deployment or rollback, follow the backend operations guide and
 check readiness and an authenticated history request afterward.
-[Backend deployment and publisher guides](https://github.com/matviienkop/spurenleser-backend#readme)
-· [Firmware OTA guide](https://github.com/matviienkop/spurenleser-firmware#readme)
+[Backend deployment and publisher guides](https://github.com/Spurenleser-Tracker/backend#readme)
+· [Firmware OTA guide](https://github.com/Spurenleser-Tracker/firmware#readme)
 
 ## Data and credentials
 
@@ -44,7 +44,7 @@ unencrypted flash because this prototype uses neither hardware secure boot
 nor flash encryption.
 
 Back up the database, deployment secrets and firmware artifacts according to
-the [backend deployment guide](https://github.com/matviienkop/spurenleser-backend#readme).
+the [backend deployment guide](https://github.com/Spurenleser-Tracker/backend#readme).
 A single MongoDB replica-set member supports transactions. Recovery from
 disk or host failure depends on a separate backup. Removing a device from
 the app revokes its cloud credential and deletes its server history. Use the

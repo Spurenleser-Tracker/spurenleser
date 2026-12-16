@@ -23,7 +23,7 @@ journal when the card is absent or fails. The firmware leaves card formatting
 to the operator. When the ring fills, the oldest sector is overwritten,
 including events still waiting for upload. GPIO2 also participates in the
 ESP32 boot process. Remove the microSD card if it prevents USB downloader
-entry. See the [firmware board setup guide](https://github.com/matviienkop/spurenleser-firmware#readme).
+entry. See the [firmware board setup guide](https://github.com/Spurenleser-Tracker/firmware#readme).
 
 ## Battery and external power
 
