@@ -5,7 +5,8 @@ import struct
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 
-from build import LANGUAGES, PUBLIC, SECTIONS, SHOTS, SITE, installer_path, lang_path
+from guides import GUIDES
+from build import guide_path, LANGUAGES, PUBLIC, SECTIONS, SHOTS, SITE, installer_path, lang_path
 
 
 class Page(HTMLParser):
@@ -49,13 +50,17 @@ def verify_local_reference(page, tag, attrs, key, ids):
             check(size == struct.unpack(">II", header[16:24]), f"{page}: wrong image dimensions for {source}")
 
 
-def verify_page(lang, path, *, installer=False):
+def verify_page(lang, path, *, installer=False, guide=None):
     page = Page(path)
     check(page.find("html") == [{"lang": lang}], f"{path}: incorrect page language")
     check(len(page.find("h1")) == 1, f"{path}: expected one primary heading")
     ids = [attrs["id"] for _, attrs in page.tags if "id" in attrs]
     check(len(set(ids)) == len(ids), f"{path}: duplicate ids")
-    if installer:
+    if guide:
+        check(len(page.find("section")) == len(GUIDES[guide][3]), f"{path}: missing steps")
+        links = [a["href"] for a in page.find("a") if a.get("aria-current") == "step"]
+        check(links == [f"../{guide}/"], f"{path}: wrong step")
+    elif installer:
         verify_installer(path, page, ids)
     else:
         verify_landing(lang, path, page, ids)
@@ -64,6 +69,8 @@ def verify_page(lang, path, *, installer=False):
             if key in attrs:
                 verify_local_reference(path, tag, attrs, key, ids)
     lang_url = installer_path if installer else lang_path
+    if guide:
+        lang_url = lambda key: guide_path(key, guide)
     links = page.find("link")
     canonical = [attrs["href"] for attrs in links if attrs["rel"] == "canonical"]
     check(canonical == [SITE + lang_url(lang)], f"{path}: incorrect canonical")
@@ -90,6 +97,8 @@ def verify_landing(lang, path, page, ids):
     check(set(SECTIONS).issubset(ids), f"{path}: missing required sections")
     check(any(attrs.get("href") == "install/" for attrs in page.find("a")),
           f"{path}: missing installer link for {lang}")
+    check({f"setup/{slug}/" for slug in GUIDES}.issubset({a["href"] for a in page.find("a")}),
+          f"{path}: missing guide links")
     screenshots = [attrs for attrs in page.find("img") if "/assets/" in attrs.get("src", "")]
     check(len(screenshots) == len(SHOTS) + 1, f"{path}: missing screenshot")
     check(all(attrs.get("alt", "").strip() for attrs in screenshots), f"{path}: missing screenshot alt text")
@@ -102,6 +111,7 @@ def verify_landing(lang, path, page, ids):
 def main():
     expected = {".nojekyll", "app.js", "installer.js", "favicon.svg", "robots.txt", "sitemap.xml", "style.css"}
     paths = {path(lang) for path in (lang_path, installer_path) for lang in LANGUAGES}
+    paths.update(guide_path(lang, slug) for lang in LANGUAGES for slug in GUIDES)
     expected.update(f"{path}index.html" for path in paths)
     expected.update(f"assets/{key}.png" for key in SHOTS)
     demo = PUBLIC.parent / "demo"
@@ -112,6 +122,8 @@ def main():
     actual = {path.relative_to(PUBLIC).as_posix() for path in public if path.is_file()}
     check(actual == expected, f"Unexpected or missing output paths: {sorted(actual ^ expected)}")
     for lang in LANGUAGES:
+        for slug in GUIDES:
+            verify_page(lang, PUBLIC / guide_path(lang, slug) / "index.html", guide=slug)
         verify_page(lang, PUBLIC / lang_path(lang) / "index.html")
         verify_page(lang, PUBLIC / installer_path(lang) / "index.html", installer=True)
     sitemap = ElementTree.parse(PUBLIC / "sitemap.xml").getroot()
@@ -119,7 +131,7 @@ def main():
     check(found == {SITE + path for path in paths}, "Incorrect sitemap URL list")
     check(f"Sitemap: {SITE}sitemap.xml" in (PUBLIC / "robots.txt").read_text(encoding="utf-8"),
           "Missing sitemap in robots.txt")
-    print("Validated all six pages, local links, screenshots, and language metadata")
+    print(f"Validated {len(paths)} pages, local links, screenshots, and language metadata")
 
 
 if __name__ == "__main__":
