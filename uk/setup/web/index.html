@@ -17,11 +17,17 @@
     <nav class="languages" aria-label="Мова"><a href="../../../setup/web/" lang="en" hreflang="en" aria-label="English">EN</a><a href="../../../ru/setup/web/" lang="ru" hreflang="ru" aria-label="Русский">RU</a><a href="../../../uk/setup/web/" lang="uk" hreflang="uk" aria-label="Українська" aria-current="page">UK</a></nav>
   </div></header>
   <div class="wrap guide">
-    <nav aria-label="Інструкції зі встановлення"><p class="eyebrow">Інструкції зі встановлення</p><a href="../server/">1. Сервер і база даних</a><a href="../web/" aria-current="step">2. Вебзастосунок і HTTPS</a><a href="../tracker/">3. Налаштування трекера</a><a href="../android/">4. Застосунок Android</a></nav>
+    <nav aria-label="Інструкції з налаштування"><p class="eyebrow">Інструкції з налаштування</p><a href="../server/">1. Сервер і база даних</a><a href="../web/" aria-current="step">2. Вебзастосунок і HTTPS</a><a href="../tracker/">3. Налаштування трекера</a><a href="../android/">4. Застосунок Android</a><a href="../external-trackers/">5. Сторонні GPS-трекери</a></nav>
     <main id="main" tabindex="-1">
       <h1>Вебзастосунок і HTTPS</h1>
       <p class="lead">На сервері з першого кроку встановіть Caddy як системну службу. Спрямуйте домен на цей сервер і відкрийте вхідні TCP-порти 80 і 443.</p>
+      <aside class="external-note">
+        <strong>Експериментальна підтримка</strong>
+        <p>На карті відкрийте «Вибрати трекер» → «Додати трекер». Майстер показує по одній SMS. Надішліть її з телефону та вставте відповідь. Браузер перевірить текст локально.</p>
+        <a href="../external-trackers/">Сторонні GPS-трекери →</a>
+      </aside>
       <p><a href="https://github.com/Spurenleser-Tracker/spurenleser/blob/main/web-app/README.md">Документація проєкту ↗</a></p>
+      
       <section><h2>1. Зберіть вебклієнт</h2><p>Клонуйте репозиторій один раз. Для повторної збірки запустіть команду Compose з оновленого каталогу spurenleser. Docker збере застосунок і запустить nginx на локальному порту 18888. Демо на GitHub Pages показує тестові дані.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/spurenleser.git
 cd spurenleser
 docker compose -p spurenleser-web -f - up --build -d &lt;&lt;&#x27;YAML&#x27;

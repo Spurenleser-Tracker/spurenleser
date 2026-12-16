@@ -17,16 +17,22 @@
     <nav class="languages" aria-label="Мова"><a href="../../../setup/android/" lang="en" hreflang="en" aria-label="English">EN</a><a href="../../../ru/setup/android/" lang="ru" hreflang="ru" aria-label="Русский">RU</a><a href="../../../uk/setup/android/" lang="uk" hreflang="uk" aria-label="Українська" aria-current="page">UK</a></nav>
   </div></header>
   <div class="wrap guide">
-    <nav aria-label="Інструкції зі встановлення"><p class="eyebrow">Інструкції зі встановлення</p><a href="../server/">1. Сервер і база даних</a><a href="../web/">2. Вебзастосунок і HTTPS</a><a href="../tracker/">3. Налаштування трекера</a><a href="../android/" aria-current="step">4. Застосунок Android</a></nav>
+    <nav aria-label="Інструкції з налаштування"><p class="eyebrow">Інструкції з налаштування</p><a href="../server/">1. Сервер і база даних</a><a href="../web/">2. Вебзастосунок і HTTPS</a><a href="../tracker/">3. Налаштування трекера</a><a href="../android/" aria-current="step">4. Застосунок Android</a><a href="../external-trackers/">5. Сторонні GPS-трекери</a></nav>
     <main id="main" tabindex="-1">
       <h1>Застосунок Android</h1>
       <p class="lead">Якщо користуєтеся вебклієнтом, цей крок необов’язковий. Потрібні телефон з Android 8 або новішою версією та комп’ютер з JDK 17, Git, Android SDK 35, Build Tools 35.0.0 і adb.</p>
+      <aside class="external-note">
+        <strong>Експериментальна підтримка</strong>
+        <p>У збірках із майстром відкрийте «Пристрої» та натисніть «+». Для Spurenleser виберіть Bluetooth або SMS, для стороннього трекера виберіть модель. Якщо дозволи на SMS недоступні, надішліть повідомлення самі й введіть відповідь.</p>
+        <a href="../external-trackers/">Сторонні GPS-трекери →</a>
+      </aside>
       <p><a href="https://github.com/Spurenleser-Tracker/android/blob/main/docs/building.md">Документація проєкту ↗</a></p>
+      
       <section><h2>1. Зберіть підписаний APK</h2><p>Вкажіть шлях до JDK 17 у JAVA_HOME, а до SDK в ANDROID_HOME. Прийміть ліцензії SDK в Android Studio. Відкрийте клонований проєкт в Android Studio. У меню Build → Generate Signed Bundle / APK → APK виберіть або створіть сховище ключів поза репозиторієм і виберіть release. Збережіть резервну копію ключа для оновлень.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/android.git
 cd android</code></pre></section><section><h2>2. Встановіть на телефон</h2><p>Увімкніть налагодження через USB і дозвольте підключення комп’ютера. Замініть SERIAL ідентифікатором з adb devices. Замість APK_PATH вкажіть шлях до підписаного APK. Після встановлення вимкніть налагодження через USB. Якщо підпис відрізняється, зберіть APK з початковим ключем. Видалення застосунку стирає локальні ключі Bluetooth.</p><pre tabindex="0"><code>adb devices
 adb -s SERIAL install -r &quot;APK_PATH&quot;
 </code></pre></section><section><h2>3. Відкрийте карту</h2><p>До входу замініть сервер за замовчуванням власною HTTPS-адресою, наприклад https://tracker.example.org, без /v1. Увійдіть з тим самим обліковим записом, що й у вебклієнті. Прив’язаний трекер з’явиться автоматично. Якщо його немає, звірте домен і обліковий запис.</p></section>
-      <a class="button primary" href="../../">На головну</a>
+      <a class="button primary" href="../external-trackers/">Далі · Сторонні GPS-трекери →</a>
     </main>
   </div>
 </body>

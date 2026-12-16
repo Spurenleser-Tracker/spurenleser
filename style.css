@@ -213,3 +213,23 @@ p { color: var(--muted); }
     .guide nav p { grid-column: 1 / -1; }
     .guide nav a { padding: .5rem; }
 }
+
+.external-note {
+    background: var(--white);
+    border-inline-start: .25rem solid var(--teal);
+    border-radius: .4rem;
+    margin-block: 1.5rem;
+    padding: 1rem 1.25rem;
+    overflow-wrap: anywhere;
+}
+.external-note p { max-width: 68ch; margin: .4rem 0; }
+.external-note a { font-weight: 650; }
+.model-catalog { display: grid; gap: .75rem; padding: 0; list-style: none; }
+.model-catalog li { padding: 1rem; background: var(--white); border: 1px solid var(--line); border-radius: .75rem; }
+.model-catalog h3 { margin: 0; }
+.model-catalog span { color: #77430a; font-weight: 650; font-size: .9rem; }
+.model-catalog div { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .8rem; }
+.model-catalog a { background: var(--section); border-radius: .4rem; padding: .5rem .7rem; font-size: .94rem; }
+.model-catalog p { margin: 0; }
+
+.guide #models, .guide #setup { margin-top: 2rem; }

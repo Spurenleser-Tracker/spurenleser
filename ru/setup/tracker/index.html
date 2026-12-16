@@ -17,16 +17,22 @@
     <nav class="languages" aria-label="Язык"><a href="../../../setup/tracker/" lang="en" hreflang="en" aria-label="English">EN</a><a href="../../../ru/setup/tracker/" lang="ru" hreflang="ru" aria-label="Русский" aria-current="page">RU</a><a href="../../../uk/setup/tracker/" lang="uk" hreflang="uk" aria-label="Українська">UK</a></nav>
   </div></header>
   <div class="wrap guide">
-    <nav aria-label="Инструкции по установке"><p class="eyebrow">Инструкции по установке</p><a href="../server/">1. Сервер и база данных</a><a href="../web/">2. Веб-приложение и HTTPS</a><a href="../tracker/" aria-current="step">3. Настройка трекера</a><a href="../android/">4. Приложение Android</a></nav>
+    <nav aria-label="Инструкции по настройке"><p class="eyebrow">Инструкции по настройке</p><a href="../server/">1. Сервер и база данных</a><a href="../web/">2. Веб-приложение и HTTPS</a><a href="../tracker/" aria-current="step">3. Настройка трекера</a><a href="../android/">4. Приложение Android</a><a href="../external-trackers/">5. Сторонние GPS-трекеры</a></nav>
     <main id="main" tabindex="-1">
       <h1>Настройка трекера</h1>
       <p class="lead">Перед прошивкой проверьте маркировку платы. Подключите антенны сотовой связи и GNSS. Вставьте SIM с интернетом и SMS, заранее отключив PIN самой SIM.</p>
+      <aside class="external-note">
+        <strong>Экспериментальная поддержка</strong>
+        <p>Эта инструкция по прошивке подходит только для плат Spurenleser. На сторонних трекерах оставьте прошивку производителя.</p>
+        <a href="../external-trackers/">Сторонние GPS-трекеры →</a>
+      </aside>
       <p><a href="https://github.com/Spurenleser-Tracker/firmware/blob/main/docs/board-setup.md">Документация проекта ↗</a></p>
+      
       <section><h2>1. Выберите плату</h2><p>Команды ниже подходят для чистой T-SIM7000G PCB 20200415 с памятью 16 МиБ. Для T-Call A7670E V1.0 (4 МиБ) перейдите к отдельному разделу T-Call в документации ниже. Для действующего трекера сначала сделайте резервную копию памяти и следуйте процедуре обновления, чтобы сохранить настройки и телеметрию.</p></section><section><h2>2. Установите прошивку из исходников</h2><p>Активируйте ESP-IDF 6.1.1 на компьютере. Извлеките microSD и подключите USB-кабель с передачей данных. Замените /dev/ttyUSB0 портом платы. Для настройки по USB нужна версия 0.13.6 или новее. Проверьте версию, если используете готовый образ.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/firmware.git
 cd firmware
 idf.py build
 idf.py -p /dev/ttyUSB0 flash
-python tools/usb_setup.py --port /dev/ttyUSB0</code></pre></section><section><h2>3. Привяжите трекер</h2><p>Введите номер владельца с кодом страны и новый PIN из 6–8 цифр. В строке tracker&gt; выполните NETWORK, укажите APN оператора и свой HTTPS-адрес вместо предложенного. Выполните UPLOAD NOW, затем повторяйте GET CLOUD до registered=1. Если регистрации нет, проверьте мобильный интернет и адрес сервера.</p></section><section><h2>4. Проверьте первую точку</h2><p>Выполните GET CLAIM без записи терминала. В веб-приложении выберите «Добавить трекер», укажите ID, одноразовый код и имя. Вынесите трекер под открытое небо, выполните UPLOAD NOW и проверьте время точки на карте. Храните PIN и код привязки в секрете.</p></section>
+python tools/usb_setup.py --port /dev/ttyUSB0</code></pre></section><section><h2>3. Привяжите трекер</h2><p>Введите номер владельца с кодом страны и новый PIN из 6–8 цифр. В строке tracker&gt; выполните NETWORK, укажите APN оператора и свой HTTPS-адрес вместо предложенного. Выполните UPLOAD NOW, затем повторяйте GET CLOUD до registered=1. Если регистрации нет, проверьте мобильный интернет и адрес сервера.</p></section><section><h2>4. Проверьте первую точку</h2><p>Выполните GET CLAIM без записи терминала. На карте откройте список трекеров, выберите «Добавить трекер» → «У меня уже есть код привязки». Вставьте ответ и укажите имя. Вынесите трекер под открытое небо, выполните UPLOAD NOW и проверьте время точки на карте. Храните PIN и код привязки в секрете.</p></section>
       <a class="button primary" href="../android/">Далее · Приложение Android →</a>
     </main>
   </div>
