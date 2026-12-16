@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сервер и база данных | Spurenleser</title>
+  <meta name="description" content="Начните на чистом сервере Linux с Git, Python 3, Docker Engine, Compose v2 и curl. Выполняйте команды в одном терминале.">
+  <link rel="canonical" href="https://spurenleser-tracker.github.io/spurenleser/ru/setup/server/">
+  <link rel="alternate" hreflang="en" href="https://spurenleser-tracker.github.io/spurenleser/setup/server/"><link rel="alternate" hreflang="ru" href="https://spurenleser-tracker.github.io/spurenleser/ru/setup/server/"><link rel="alternate" hreflang="uk" href="https://spurenleser-tracker.github.io/spurenleser/uk/setup/server/"><link rel="alternate" hreflang="x-default" href="https://spurenleser-tracker.github.io/spurenleser/setup/server/">
+  <link rel="icon" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Перейти к содержанию</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="../../"><img src="../../../favicon.svg" width="32" height="32" alt="">Spurenleser</a>
+    <nav class="languages" aria-label="Язык"><a href="../../../setup/server/" lang="en" hreflang="en" aria-label="English">EN</a><a href="../../../ru/setup/server/" lang="ru" hreflang="ru" aria-label="Русский" aria-current="page">RU</a><a href="../../../uk/setup/server/" lang="uk" hreflang="uk" aria-label="Українська">UK</a></nav>
+  </div></header>
+  <div class="wrap guide">
+    <nav aria-label="Инструкции по установке"><p class="eyebrow">Инструкции по установке</p><a href="../server/" aria-current="step">1. Сервер и база данных</a><a href="../web/">2. Веб-приложение и HTTPS</a><a href="../tracker/">3. Настройка трекера</a><a href="../android/">4. Приложение Android</a></nav>
+    <main id="main" tabindex="-1">
+      <h1>Сервер и база данных</h1>
+      <p class="lead">Начните на чистом сервере Linux с Git, Python 3, Docker Engine, Compose v2 и curl. Выполняйте команды в одном терминале.</p>
+      <p><a href="https://github.com/Spurenleser-Tracker/backend/blob/main/docs/development.md">Документация проекта ↗</a></p>
+      <section><h2>1. Создайте ключи доступа</h2><p>Только для новой базы. Сохраните закрытую резервную копию backend.env и mongo-keyfile. Для действующего сервера сохраните исходные файлы и том базы, пропустите инициализацию.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/backend.git
+cd backend
+python3 scripts/init_env.py
+sudo chown 999:999 &quot;$HOME/.config/spurenleser/secrets/mongo-keyfile&quot;</code></pre></section><section><h2>2. Инициализируйте MongoDB один раз</h2><p>Compose оставляет MongoDB во внутренней сети. Запустите набор реплик из одного узла и дождитесь выбора основного узла.</p><pre tabindex="0"><code>ENV_FILE=&quot;$HOME/.config/spurenleser/secrets/backend.env&quot;
+docker compose --env-file &quot;$ENV_FILE&quot; up -d --wait mongo
+docker compose --env-file &quot;$ENV_FILE&quot; exec mongo mongosh --quiet --eval &#x27;
+  db.getSiblingDB(&quot;admin&quot;).auth(process.env.MONGO_INITDB_ROOT_USERNAME, process.env.MONGO_INITDB_ROOT_PASSWORD)
+  rs.initiate({_id:&quot;rs0&quot;,members:[{_id:0,host:&quot;mongo:27017&quot;}]})
+&#x27;</code></pre></section><section><h2>3. Проверьте API</h2><p>Запустите из каталога backend. Ожидайте HTTP 200 от /readyz. Если ответа нет, проверьте владельца mongo-keyfile и журналы последней командой. Оставьте порт 18088 доступным только локально.</p><pre tabindex="0"><code>ENV_FILE=&quot;$HOME/.config/spurenleser/secrets/backend.env&quot;
+docker compose --env-file &quot;$ENV_FILE&quot; up --build -d api
+curl -fi --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:18088/readyz
+docker compose --env-file &quot;$ENV_FILE&quot; logs --tail 30 api mongo</code></pre></section>
+      <a class="button primary" href="../web/">Далее · Веб-приложение и HTTPS →</a>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вебзастосунок і HTTPS | Spurenleser</title>
+  <meta name="description" content="На сервері з першого кроку встановіть Caddy як системну службу. Спрямуйте домен на цей сервер і відкрийте вхідні TCP-порти 80 і 443.">
+  <link rel="canonical" href="https://spurenleser-tracker.github.io/spurenleser/uk/setup/web/">
+  <link rel="alternate" hreflang="en" href="https://spurenleser-tracker.github.io/spurenleser/setup/web/"><link rel="alternate" hreflang="ru" href="https://spurenleser-tracker.github.io/spurenleser/ru/setup/web/"><link rel="alternate" hreflang="uk" href="https://spurenleser-tracker.github.io/spurenleser/uk/setup/web/"><link rel="alternate" hreflang="x-default" href="https://spurenleser-tracker.github.io/spurenleser/setup/web/">
+  <link rel="icon" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Перейти до вмісту</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="../../"><img src="../../../favicon.svg" width="32" height="32" alt="">Spurenleser</a>
+    <nav class="languages" aria-label="Мова"><a href="../../../setup/web/" lang="en" hreflang="en" aria-label="English">EN</a><a href="../../../ru/setup/web/" lang="ru" hreflang="ru" aria-label="Русский">RU</a><a href="../../../uk/setup/web/" lang="uk" hreflang="uk" aria-label="Українська" aria-current="page">UK</a></nav>
+  </div></header>
+  <div class="wrap guide">
+    <nav aria-label="Інструкції зі встановлення"><p class="eyebrow">Інструкції зі встановлення</p><a href="../server/">1. Сервер і база даних</a><a href="../web/" aria-current="step">2. Вебзастосунок і HTTPS</a><a href="../tracker/">3. Налаштування трекера</a><a href="../android/">4. Застосунок Android</a></nav>
+    <main id="main" tabindex="-1">
+      <h1>Вебзастосунок і HTTPS</h1>
+      <p class="lead">На сервері з першого кроку встановіть Caddy як системну службу. Спрямуйте домен на цей сервер і відкрийте вхідні TCP-порти 80 і 443.</p>
+      <p><a href="https://github.com/Spurenleser-Tracker/spurenleser/blob/main/web-app/README.md">Документація проєкту ↗</a></p>
+      <section><h2>1. Зберіть вебклієнт</h2><p>Відкрийте новий термінал на сервері. Docker збере застосунок і запустить nginx на локальному порту 18888. Демо на GitHub Pages показує тестові дані.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/spurenleser.git
+cd spurenleser
+docker build --build-arg VITE_USB_INSTALLER_URL=https://spurenleser-tracker.github.io/spurenleser/install/ -t tracker-web:local web-app
+docker run -d --name tracker-web --restart unless-stopped -p 127.0.0.1:18888:8080 tracker-web:local
+curl -I http://127.0.0.1:18888/</code></pre></section><section><h2>2. Налаштуйте маршрути</h2><p>Додайте блок до /etc/caddy/Caddyfile. Тут і далі замініть tracker.example.org своїм доменом. Caddy спрямує запити API на сервер і відкриє карту на тому самому домені.</p><pre tabindex="0"><code>tracker.example.org {
+    @api path /v1 /v1/* /healthz /readyz
+    handle @api {
+        reverse_proxy 127.0.0.1:18088 {
+            header_up X-Tracker-Client-IP {remote_host}
+        }
+    }
+    handle {
+        reverse_proxy 127.0.0.1:18888
+    }
+}</code></pre></section><section><h2>3. Перевірте з іншої мережі</h2><p>Застосуйте конфігурацію після успішної перевірки. Очікуйте HTTP 200. Відкрийте сайт через мобільний інтернет, зареєструйтеся за поштою з паролем і увійдіть. У разі 502 перевірте доступність локальних портів.</p><pre tabindex="0"><code>sudo caddy validate --config /etc/caddy/Caddyfile &amp;&amp; sudo systemctl reload caddy
+curl -fi https://tracker.example.org/readyz</code></pre></section>
+      <a class="button primary" href="../tracker/">Далі · Налаштування трекера →</a>
+    </main>
+  </div>
+</body>
+</html>

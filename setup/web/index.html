@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web app and HTTPS | Spurenleser</title>
+  <meta name="description" content="Use the API host from step 1. Install Caddy as a system service and point a domain at this host. Allow inbound TCP ports 80 and 443.">
+  <link rel="canonical" href="https://spurenleser-tracker.github.io/spurenleser/setup/web/">
+  <link rel="alternate" hreflang="en" href="https://spurenleser-tracker.github.io/spurenleser/setup/web/"><link rel="alternate" hreflang="ru" href="https://spurenleser-tracker.github.io/spurenleser/ru/setup/web/"><link rel="alternate" hreflang="uk" href="https://spurenleser-tracker.github.io/spurenleser/uk/setup/web/"><link rel="alternate" hreflang="x-default" href="https://spurenleser-tracker.github.io/spurenleser/setup/web/">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="../../"><img src="../../favicon.svg" width="32" height="32" alt="">Spurenleser</a>
+    <nav class="languages" aria-label="Language"><a href="../../setup/web/" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a><a href="../../ru/setup/web/" lang="ru" hreflang="ru" aria-label="Русский">RU</a><a href="../../uk/setup/web/" lang="uk" hreflang="uk" aria-label="Українська">UK</a></nav>
+  </div></header>
+  <div class="wrap guide">
+    <nav aria-label="Deployment guides"><p class="eyebrow">Deployment guides</p><a href="../server/">1. Server and database</a><a href="../web/" aria-current="step">2. Web app and HTTPS</a><a href="../tracker/">3. Tracker setup</a><a href="../android/">4. Android app</a></nav>
+    <main id="main" tabindex="-1">
+      <h1>Web app and HTTPS</h1>
+      <p class="lead">Use the API host from step 1. Install Caddy as a system service and point a domain at this host. Allow inbound TCP ports 80 and 443.</p>
+      <p><a href="https://github.com/Spurenleser-Tracker/spurenleser/blob/main/web-app/README.md">Project documentation ↗</a></p>
+      <section><h2>1. Build the web client</h2><p>Start in a new terminal on the server. Docker builds the app and runs nginx on local port 18888. The demo on GitHub Pages uses sample data.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/spurenleser.git
+cd spurenleser
+docker build --build-arg VITE_USB_INSTALLER_URL=https://spurenleser-tracker.github.io/spurenleser/install/ -t tracker-web:local web-app
+docker run -d --name tracker-web --restart unless-stopped -p 127.0.0.1:18888:8080 tracker-web:local
+curl -I http://127.0.0.1:18888/</code></pre></section><section><h2>2. Route API requests</h2><p>Add this block to /etc/caddy/Caddyfile. Replace tracker.example.org throughout with your domain. Caddy sends API requests to the backend and serves the map at the same origin.</p><pre tabindex="0"><code>tracker.example.org {
+    @api path /v1 /v1/* /healthz /readyz
+    handle @api {
+        reverse_proxy 127.0.0.1:18088 {
+            header_up X-Tracker-Client-IP {remote_host}
+        }
+    }
+    handle {
+        reverse_proxy 127.0.0.1:18888
+    }
+}</code></pre></section><section><h2>3. Test from another network</h2><p>Reload only if validation passes. Expect HTTP 200. Open the domain on mobile data, register with email and password, then sign in. A 502 usually means one of the local ports is unreachable.</p><pre tabindex="0"><code>sudo caddy validate --config /etc/caddy/Caddyfile &amp;&amp; sudo systemctl reload caddy
+curl -fi https://tracker.example.org/readyz</code></pre></section>
+      <a class="button primary" href="../tracker/">Next · Tracker setup →</a>
+    </main>
+  </div>
+</body>
+</html>

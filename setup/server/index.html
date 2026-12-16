@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Server and database | Spurenleser</title>
+  <meta name="description" content="Start here on a fresh Linux host with Git, Python 3, Docker Engine, Compose v2 and curl. Run the commands in one shell.">
+  <link rel="canonical" href="https://spurenleser-tracker.github.io/spurenleser/setup/server/">
+  <link rel="alternate" hreflang="en" href="https://spurenleser-tracker.github.io/spurenleser/setup/server/"><link rel="alternate" hreflang="ru" href="https://spurenleser-tracker.github.io/spurenleser/ru/setup/server/"><link rel="alternate" hreflang="uk" href="https://spurenleser-tracker.github.io/spurenleser/uk/setup/server/"><link rel="alternate" hreflang="x-default" href="https://spurenleser-tracker.github.io/spurenleser/setup/server/">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="../../"><img src="../../favicon.svg" width="32" height="32" alt="">Spurenleser</a>
+    <nav class="languages" aria-label="Language"><a href="../../setup/server/" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a><a href="../../ru/setup/server/" lang="ru" hreflang="ru" aria-label="Русский">RU</a><a href="../../uk/setup/server/" lang="uk" hreflang="uk" aria-label="Українська">UK</a></nav>
+  </div></header>
+  <div class="wrap guide">
+    <nav aria-label="Deployment guides"><p class="eyebrow">Deployment guides</p><a href="../server/" aria-current="step">1. Server and database</a><a href="../web/">2. Web app and HTTPS</a><a href="../tracker/">3. Tracker setup</a><a href="../android/">4. Android app</a></nav>
+    <main id="main" tabindex="-1">
+      <h1>Server and database</h1>
+      <p class="lead">Start here on a fresh Linux host with Git, Python 3, Docker Engine, Compose v2 and curl. Run the commands in one shell.</p>
+      <p><a href="https://github.com/Spurenleser-Tracker/backend/blob/main/docs/development.md">Project documentation ↗</a></p>
+      <section><h2>1. Create credentials</h2><p>For a new database only. Back up backend.env and mongo-keyfile privately. For an existing installation, keep the original files and database volume and skip initialization.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/backend.git
+cd backend
+python3 scripts/init_env.py
+sudo chown 999:999 &quot;$HOME/.config/spurenleser/secrets/mongo-keyfile&quot;</code></pre></section><section><h2>2. Initialize MongoDB once</h2><p>Compose keeps MongoDB on a private network. Start the single-node replica set and wait for it to elect a primary.</p><pre tabindex="0"><code>ENV_FILE=&quot;$HOME/.config/spurenleser/secrets/backend.env&quot;
+docker compose --env-file &quot;$ENV_FILE&quot; up -d --wait mongo
+docker compose --env-file &quot;$ENV_FILE&quot; exec mongo mongosh --quiet --eval &#x27;
+  db.getSiblingDB(&quot;admin&quot;).auth(process.env.MONGO_INITDB_ROOT_USERNAME, process.env.MONGO_INITDB_ROOT_PASSWORD)
+  rs.initiate({_id:&quot;rs0&quot;,members:[{_id:0,host:&quot;mongo:27017&quot;}]})
+&#x27;</code></pre></section><section><h2>3. Check the API</h2><p>Run from backend. Expect HTTP 200 on /readyz. If it fails, check the keyfile owner and the logs below. Keep port 18088 on localhost.</p><pre tabindex="0"><code>ENV_FILE=&quot;$HOME/.config/spurenleser/secrets/backend.env&quot;
+docker compose --env-file &quot;$ENV_FILE&quot; up --build -d api
+curl -fi --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:18088/readyz
+docker compose --env-file &quot;$ENV_FILE&quot; logs --tail 30 api mongo</code></pre></section>
+      <a class="button primary" href="../web/">Next · Web app and HTTPS →</a>
+    </main>
+  </div>
+</body>
+</html>

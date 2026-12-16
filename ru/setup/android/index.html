@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Приложение Android | Spurenleser</title>
+  <meta name="description" content="Если пользуетесь веб-клиентом, этот шаг необязателен. Нужны телефон с Android 8 или новее и компьютер с JDK 17, Git, Android SDK 35, Build Tools 35.0.0 и adb.">
+  <link rel="canonical" href="https://spurenleser-tracker.github.io/spurenleser/ru/setup/android/">
+  <link rel="alternate" hreflang="en" href="https://spurenleser-tracker.github.io/spurenleser/setup/android/"><link rel="alternate" hreflang="ru" href="https://spurenleser-tracker.github.io/spurenleser/ru/setup/android/"><link rel="alternate" hreflang="uk" href="https://spurenleser-tracker.github.io/spurenleser/uk/setup/android/"><link rel="alternate" hreflang="x-default" href="https://spurenleser-tracker.github.io/spurenleser/setup/android/">
+  <link rel="icon" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Перейти к содержанию</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="../../"><img src="../../../favicon.svg" width="32" height="32" alt="">Spurenleser</a>
+    <nav class="languages" aria-label="Язык"><a href="../../../setup/android/" lang="en" hreflang="en" aria-label="English">EN</a><a href="../../../ru/setup/android/" lang="ru" hreflang="ru" aria-label="Русский" aria-current="page">RU</a><a href="../../../uk/setup/android/" lang="uk" hreflang="uk" aria-label="Українська">UK</a></nav>
+  </div></header>
+  <div class="wrap guide">
+    <nav aria-label="Инструкции по установке"><p class="eyebrow">Инструкции по установке</p><a href="../server/">1. Сервер и база данных</a><a href="../web/">2. Веб-приложение и HTTPS</a><a href="../tracker/">3. Настройка трекера</a><a href="../android/" aria-current="step">4. Приложение Android</a></nav>
+    <main id="main" tabindex="-1">
+      <h1>Приложение Android</h1>
+      <p class="lead">Если пользуетесь веб-клиентом, этот шаг необязателен. Нужны телефон с Android 8 или новее и компьютер с JDK 17, Git, Android SDK 35, Build Tools 35.0.0 и adb.</p>
+      <p><a href="https://github.com/Spurenleser-Tracker/android/blob/main/docs/building.md">Документация проекта ↗</a></p>
+      <section><h2>1. Соберите отладочный APK</h2><p>Укажите путь к JDK 17 в JAVA_HOME, а к SDK в ANDROID_HOME. Примите лицензии SDK в Android Studio. Для OpenStreetMap ключ не нужен.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/android.git
+cd android
+./gradlew assembleDebug</code></pre></section><section><h2>2. Установите на телефон</h2><p>Включите отладку по USB и разрешите подключение компьютера. Подставьте вместо SERIAL идентификатор из adb devices. При несовпадении подписи соберите APK со старым ключом. Удаление приложения стирает локальные ключи Bluetooth.</p><pre tabindex="0"><code>adb devices
+adb -s SERIAL install -r app/build/outputs/apk/debug/app-debug.apk</code></pre></section><section><h2>3. Откройте карту</h2><p>До входа замените сервер по умолчанию своим HTTPS-адресом, например https://tracker.example.org, без /v1. Войдите под тем же аккаунтом, что и в веб-клиенте. Привязанный трекер появится автоматически. Если его нет, сверьте домен и аккаунт.</p></section>
+      <a class="button primary" href="../../">На главную</a>
+    </main>
+  </div>
+</body>
+</html>

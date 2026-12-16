@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Android app | Spurenleser</title>
+  <meta name="description" content="Optional if you use the web app. Use a phone with Android 8 or later and a computer with JDK 17, Git, Android SDK 35, Build Tools 35.0.0 and adb.">
+  <link rel="canonical" href="https://spurenleser-tracker.github.io/spurenleser/setup/android/">
+  <link rel="alternate" hreflang="en" href="https://spurenleser-tracker.github.io/spurenleser/setup/android/"><link rel="alternate" hreflang="ru" href="https://spurenleser-tracker.github.io/spurenleser/ru/setup/android/"><link rel="alternate" hreflang="uk" href="https://spurenleser-tracker.github.io/spurenleser/uk/setup/android/"><link rel="alternate" hreflang="x-default" href="https://spurenleser-tracker.github.io/spurenleser/setup/android/">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="../../"><img src="../../favicon.svg" width="32" height="32" alt="">Spurenleser</a>
+    <nav class="languages" aria-label="Language"><a href="../../setup/android/" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a><a href="../../ru/setup/android/" lang="ru" hreflang="ru" aria-label="Русский">RU</a><a href="../../uk/setup/android/" lang="uk" hreflang="uk" aria-label="Українська">UK</a></nav>
+  </div></header>
+  <div class="wrap guide">
+    <nav aria-label="Deployment guides"><p class="eyebrow">Deployment guides</p><a href="../server/">1. Server and database</a><a href="../web/">2. Web app and HTTPS</a><a href="../tracker/">3. Tracker setup</a><a href="../android/" aria-current="step">4. Android app</a></nav>
+    <main id="main" tabindex="-1">
+      <h1>Android app</h1>
+      <p class="lead">Optional if you use the web app. Use a phone with Android 8 or later and a computer with JDK 17, Git, Android SDK 35, Build Tools 35.0.0 and adb.</p>
+      <p><a href="https://github.com/Spurenleser-Tracker/android/blob/main/docs/building.md">Project documentation ↗</a></p>
+      <section><h2>1. Build a debug APK</h2><p>Set JAVA_HOME to JDK 17 and ANDROID_HOME to the SDK directory. Accept the SDK licenses in Android Studio. OpenStreetMap works without an API key.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/android.git
+cd android
+./gradlew assembleDebug</code></pre></section><section><h2>2. Install on the phone</h2><p>Enable USB debugging and authorize your computer. Replace SERIAL with the device ID from adb devices. If the signature differs, rebuild with the original key. Uninstalling removes local Bluetooth keys.</p><pre tabindex="0"><code>adb devices
+adb -s SERIAL install -r app/build/outputs/apk/debug/app-debug.apk</code></pre></section><section><h2>3. Open your map</h2><p>Before signing in, replace the default server with your HTTPS origin, for example https://tracker.example.org, without /v1. Use the same account as on the web. The linked tracker should appear automatically. If it does not, check the domain and account first.</p></section>
+      <a class="button primary" href="../../">Overview</a>
+    </main>
+  </div>
+</body>
+</html>

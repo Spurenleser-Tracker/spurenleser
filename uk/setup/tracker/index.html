@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Налаштування трекера | Spurenleser</title>
+  <meta name="description" content="Перед прошиванням перевірте маркування плати. Під’єднайте антени мобільного зв’язку й GNSS. Вставте SIM з інтернетом і SMS, заздалегідь вимкнувши PIN самої SIM.">
+  <link rel="canonical" href="https://spurenleser-tracker.github.io/spurenleser/uk/setup/tracker/">
+  <link rel="alternate" hreflang="en" href="https://spurenleser-tracker.github.io/spurenleser/setup/tracker/"><link rel="alternate" hreflang="ru" href="https://spurenleser-tracker.github.io/spurenleser/ru/setup/tracker/"><link rel="alternate" hreflang="uk" href="https://spurenleser-tracker.github.io/spurenleser/uk/setup/tracker/"><link rel="alternate" hreflang="x-default" href="https://spurenleser-tracker.github.io/spurenleser/setup/tracker/">
+  <link rel="icon" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Перейти до вмісту</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="../../"><img src="../../../favicon.svg" width="32" height="32" alt="">Spurenleser</a>
+    <nav class="languages" aria-label="Мова"><a href="../../../setup/tracker/" lang="en" hreflang="en" aria-label="English">EN</a><a href="../../../ru/setup/tracker/" lang="ru" hreflang="ru" aria-label="Русский">RU</a><a href="../../../uk/setup/tracker/" lang="uk" hreflang="uk" aria-label="Українська" aria-current="page">UK</a></nav>
+  </div></header>
+  <div class="wrap guide">
+    <nav aria-label="Інструкції зі встановлення"><p class="eyebrow">Інструкції зі встановлення</p><a href="../server/">1. Сервер і база даних</a><a href="../web/">2. Вебзастосунок і HTTPS</a><a href="../tracker/" aria-current="step">3. Налаштування трекера</a><a href="../android/">4. Застосунок Android</a></nav>
+    <main id="main" tabindex="-1">
+      <h1>Налаштування трекера</h1>
+      <p class="lead">Перед прошиванням перевірте маркування плати. Під’єднайте антени мобільного зв’язку й GNSS. Вставте SIM з інтернетом і SMS, заздалегідь вимкнувши PIN самої SIM.</p>
+      <p><a href="https://github.com/Spurenleser-Tracker/firmware/blob/main/docs/board-setup.md">Документація проєкту ↗</a></p>
+      <section><h2>1. Виберіть плату</h2><p>Команди нижче призначені для чистої T-SIM7000G PCB 20200415 з пам’яттю 16 МіБ. Для T-Call A7670E V1.0 (4 МіБ) перейдіть до окремого розділу T-Call у документації нижче. Для чинного трекера спочатку створіть резервну копію пам’яті й дотримуйтеся процедури оновлення, щоб зберегти налаштування й телеметрію.</p></section><section><h2>2. Встановіть прошивку з вихідного коду</h2><p>Активуйте ESP-IDF 6.1.1 на комп’ютері. Вийміть microSD та під’єднайте USB-кабель для передавання даних. Замініть /dev/ttyUSB0 портом плати. Для налаштування через USB потрібна версія 0.13.6 або новіша. Перевірте версію, якщо використовуєте готовий образ.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/firmware.git
+cd firmware
+idf.py build
+idf.py -p /dev/ttyUSB0 flash
+python tools/usb_setup.py --port /dev/ttyUSB0</code></pre></section><section><h2>3. Прив’яжіть трекер</h2><p>Введіть номер власника з кодом країни та новий PIN із 6–8 цифр. У рядку tracker&gt; виконайте NETWORK, вкажіть APN оператора і власну HTTPS-адресу замість запропонованої. Виконайте UPLOAD NOW, далі повторюйте GET CLOUD до registered=1. Якщо реєстрації немає, перевірте мобільний інтернет і адресу сервера.</p></section><section><h2>4. Перевірте першу точку</h2><p>Виконайте GET CLAIM без запису термінала. У вебзастосунку виберіть «Додати трекер», введіть ID, одноразовий код та ім’я. Винесіть трекер просто неба, виконайте UPLOAD NOW і перевірте час точки на карті. Зберігайте PIN і код прив’язки в таємниці.</p></section>
+      <a class="button primary" href="../android/">Далі · Застосунок Android →</a>
+    </main>
+  </div>
+</body>
+</html>
