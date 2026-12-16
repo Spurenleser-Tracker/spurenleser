@@ -1,5 +1,6 @@
 """Check the generated site without a browser or a network connection."""
 from html.parser import HTMLParser
+from html import escape
 from pathlib import Path
 import struct
 from urllib.parse import unquote, urlsplit
@@ -57,7 +58,17 @@ def verify_page(lang, path, *, installer=False, guide=None):
     ids = [attrs["id"] for _, attrs in page.tags if "id" in attrs]
     check(len(set(ids)) == len(ids), f"{path}: duplicate ids")
     if guide:
-        check(len(page.find("section")) == len(GUIDES[guide][3]), f"{path}: missing steps")
+        steps = GUIDES[guide][3]
+        sections = path.read_text(encoding="utf-8").split("<section>")[1:]
+        index = list(LANGUAGES).index(lang)
+        for number, (section, (heading, text, code)) in enumerate(zip(sections, steps, strict=True), 1):
+            body = section.split("</section>", 1)[0]
+            check(heading[index].strip() and f"<h2>{number}. {escape(heading[index])}</h2>" in body,
+                  f"{path}: missing heading {number}")
+            check(text[index].strip() and f"<p>{escape(text[index])}</p>" in body,
+                  f"{path}: missing instructions {number}")
+            if code:
+                check(f"<code>{escape(code)}</code>" in body, f"{path}: missing commands {number}")
         links = [a["href"] for a in page.find("a") if a.get("aria-current") == "step"]
         check(links == [f"../{guide}/"], f"{path}: wrong step")
     elif installer:

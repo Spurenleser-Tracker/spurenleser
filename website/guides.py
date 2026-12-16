@@ -29,7 +29,11 @@ sudo chown 999:999 "$HOME/.config/spurenleser/secrets/mongo-keyfile"'''),
 docker compose --env-file "$ENV_FILE" up -d --wait mongo
 docker compose --env-file "$ENV_FILE" exec mongo mongosh --quiet --eval '
   db.getSiblingDB("admin").auth(process.env.MONGO_INITDB_ROOT_USERNAME, process.env.MONGO_INITDB_ROOT_PASSWORD)
-  rs.initiate({_id:"rs0",members:[{_id:0,host:"mongo:27017"}]})
+  if (!db.getSiblingDB("local").system.replset.findOne()) {
+    rs.initiate({_id:"rs0",members:[{_id:0,host:"mongo:27017"}]})
+  }
+  for (let i = 0; i < 60 && !db.hello().isWritablePrimary; i++) sleep(1000)
+  if (!db.hello().isWritablePrimary) throw Error("No primary after 60 seconds")
 '"""),
             (("Check the API", "Проверьте API", "Перевірте API"),
              ("Run from backend. Expect HTTP 200 on /readyz. If it fails, check the keyfile owner and the logs below. Keep port 18088 on localhost.",
@@ -49,13 +53,20 @@ docker compose --env-file "$ENV_FILE" logs --tail 30 api mongo"""),
         "spurenleser/blob/main/web-app/README.md",
         [
             (("Build the web client", "Соберите веб-клиент", "Зберіть вебклієнт"),
-             ("Start in a new terminal on the server. Docker builds the app and runs nginx on local port 18888. The demo on GitHub Pages uses sample data.",
-              "Откройте новый терминал на сервере. Docker соберёт приложение и запустит nginx на локальном порту 18888. Демо на GitHub Pages показывает тестовые данные.",
-              "Відкрийте новий термінал на сервері. Docker збере застосунок і запустить nginx на локальному порту 18888. Демо на GitHub Pages показує тестові дані."),
+             ("Clone once. To rebuild, run the Compose command again from the updated spurenleser directory. Docker builds the app and runs nginx on local port 18888. The demo on GitHub Pages uses sample data.",
+              "Клонируйте репозиторий один раз. Для повторной сборки запустите команду Compose из обновлённого каталога spurenleser. Docker соберёт приложение и запустит nginx на локальном порту 18888. Демо на GitHub Pages показывает тестовые данные.",
+              "Клонуйте репозиторій один раз. Для повторної збірки запустіть команду Compose з оновленого каталогу spurenleser. Docker збере застосунок і запустить nginx на локальному порту 18888. Демо на GitHub Pages показує тестові дані."),
              """git clone https://github.com/Spurenleser-Tracker/spurenleser.git
 cd spurenleser
-docker build --build-arg VITE_USB_INSTALLER_URL=https://spurenleser-tracker.github.io/spurenleser/install/ -t tracker-web:local web-app
-docker run -d --name tracker-web --restart unless-stopped -p 127.0.0.1:18888:8080 tracker-web:local
+docker compose -p spurenleser-web -f - up --build -d <<'YAML'
+services:
+  web:
+    build:
+      context: ./web-app
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18888:8080"
+YAML
 curl -I http://127.0.0.1:18888/"""),
             (("Route API requests", "Настройте маршруты", "Налаштуйте маршрути"),
              ("Add this block to /etc/caddy/Caddyfile. Replace tracker.example.org throughout with your domain. Caddy sends API requests to the backend and serves the map at the same origin.",
@@ -117,19 +128,19 @@ python tools/usb_setup.py --port /dev/ttyUSB0"""),
          "Якщо користуєтеся вебклієнтом, цей крок необов’язковий. Потрібні телефон з Android 8 або новішою версією та комп’ютер з JDK 17, Git, Android SDK 35, Build Tools 35.0.0 і adb."),
         "android/blob/main/docs/building.md",
         [
-            (("Build a debug APK", "Соберите отладочный APK", "Зберіть налагоджувальний APK"),
-             ("Set JAVA_HOME to JDK 17 and ANDROID_HOME to the SDK directory. Accept the SDK licenses in Android Studio. OpenStreetMap works without an API key.",
-              "Укажите путь к JDK 17 в JAVA_HOME, а к SDK в ANDROID_HOME. Примите лицензии SDK в Android Studio. Для OpenStreetMap ключ не нужен.",
-              "Вкажіть шлях до JDK 17 у JAVA_HOME, а до SDK в ANDROID_HOME. Прийміть ліцензії SDK в Android Studio. Для OpenStreetMap ключ не потрібен."),
+            (("Build a signed release APK", "Соберите подписанный APK", "Зберіть підписаний APK"),
+             ("Set JAVA_HOME to JDK 17 and ANDROID_HOME to the SDK directory. Accept the SDK licenses in Android Studio. Open the cloned project in Android Studio. Choose Build → Generate Signed Bundle / APK → APK, select or create a private keystore outside the repository and choose release. Back up the key for updates.",
+              "Укажите путь к JDK 17 в JAVA_HOME, а к SDK в ANDROID_HOME. Примите лицензии SDK в Android Studio. Откройте клонированный проект в Android Studio. В меню Build → Generate Signed Bundle / APK → APK выберите или создайте хранилище ключей вне репозитория и выберите release. Сохраните резервную копию ключа для обновлений.",
+              "Вкажіть шлях до JDK 17 у JAVA_HOME, а до SDK в ANDROID_HOME. Прийміть ліцензії SDK в Android Studio. Відкрийте клонований проєкт в Android Studio. У меню Build → Generate Signed Bundle / APK → APK виберіть або створіть сховище ключів поза репозиторієм і виберіть release. Збережіть резервну копію ключа для оновлень."),
              """git clone https://github.com/Spurenleser-Tracker/android.git
-cd android
-./gradlew assembleDebug"""),
+cd android"""),
             (("Install on the phone", "Установите на телефон", "Встановіть на телефон"),
-             ("Enable USB debugging and authorize your computer. Replace SERIAL with the device ID from adb devices. If the signature differs, rebuild with the original key. Uninstalling removes local Bluetooth keys.",
-              "Включите отладку по USB и разрешите подключение компьютера. Подставьте вместо SERIAL идентификатор из adb devices. При несовпадении подписи соберите APK со старым ключом. Удаление приложения стирает локальные ключи Bluetooth.",
-              "Увімкніть налагодження через USB і дозвольте підключення комп’ютера. Замініть SERIAL ідентифікатором з adb devices. Якщо підпис відрізняється, зберіть APK з початковим ключем. Видалення застосунку стирає локальні ключі Bluetooth."),
+             ("Enable USB debugging and authorize your computer. Replace SERIAL with the device ID from adb devices. Replace APK_PATH with the signed APK path. Disable USB debugging after installation. If the signature differs, rebuild with the original key. Uninstalling removes local Bluetooth keys.",
+              "Включите отладку по USB и разрешите подключение компьютера. Подставьте вместо SERIAL идентификатор из adb devices. Вместо APK_PATH укажите путь к подписанному APK. После установки отключите отладку по USB. При несовпадении подписи соберите APK со старым ключом. Удаление приложения стирает локальные ключи Bluetooth.",
+              "Увімкніть налагодження через USB і дозвольте підключення комп’ютера. Замініть SERIAL ідентифікатором з adb devices. Замість APK_PATH вкажіть шлях до підписаного APK. Після встановлення вимкніть налагодження через USB. Якщо підпис відрізняється, зберіть APK з початковим ключем. Видалення застосунку стирає локальні ключі Bluetooth."),
              """adb devices
-adb -s SERIAL install -r app/build/outputs/apk/debug/app-debug.apk"""),
+adb -s SERIAL install -r "APK_PATH"
+"""),
             (("Open your map", "Откройте карту", "Відкрийте карту"),
              ("Before signing in, replace the default server with your HTTPS origin, for example https://tracker.example.org, without /v1. Use the same account as on the web. The linked tracker should appear automatically. If it does not, check the domain and account first.",
               "До входа замените сервер по умолчанию своим HTTPS-адресом, например https://tracker.example.org, без /v1. Войдите под тем же аккаунтом, что и в веб-клиенте. Привязанный трекер появится автоматически. Если его нет, сверьте домен и аккаунт.",
