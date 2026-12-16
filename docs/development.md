@@ -15,7 +15,7 @@ working build and test commands and CI status.
 ## Changes across components
 
 1. Open implementation issues in the relevant component repositories and
-   track related work on the [project board](https://github.com/orgs/Spurenleser-Tracker/projects/1).
+   link related issues across repositories.
 2. Link pull requests that change the same API, BLE protocol, settings format
    or OTA identity. Keep both BLE specifications in sync when changing the
    wire protocol.

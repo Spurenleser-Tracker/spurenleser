@@ -15,8 +15,8 @@ The installer is available at [install/](https://spurenleser-tracker.github.io/s
 Web Serial in desktop Chrome and Edge for the 16 MB LILYGO T-SIM7000G marked
 `20200415`. Confirm the marking before choosing the serial port.
 
-The [firmware Pages site](https://spurenleser-tracker.github.io/firmware/)
-publishes the latest successful firmware build. The installer fetches the
+The [firmware manifest](https://spurenleser-tracker.github.io/firmware/manifest.json)
+identifies the published build. The installer fetches the
 manifest for the chosen mode and verifies all file sizes and SHA-256 digests
 before it opens a serial port. Espressif's pinned esptool-js v0.7.1 bundle
 performs the flash writes with full-chip erase disabled.

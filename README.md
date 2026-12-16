@@ -26,7 +26,7 @@ confirmed device settings.
 | [Android client](https://github.com/Spurenleser-Tracker/android) | App build, user guide, account access, maps and Bluetooth onboarding |
 | [Backend](https://github.com/Spurenleser-Tracker/backend) | Spring Boot API, MongoDB, deployment and firmware publication |
 | [Tracker firmware](https://github.com/Spurenleser-Tracker/firmware) | ESP-IDF firmware for PCB 20200415, USB provisioning, commands and signed OTA |
-| [Project board](https://github.com/orgs/Spurenleser-Tracker/projects/1) | Issues and work across the repositories |
+| [Issues](https://github.com/Spurenleser-Tracker/spurenleser/issues) | Report documentation and hardware issues |
 
 This repository contains the shared guides. The original board-diagnostics
 sources are available in its Git history. No project-wide open-source license

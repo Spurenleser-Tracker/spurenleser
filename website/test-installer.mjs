@@ -46,7 +46,9 @@ function fixture(device = {}) {
             },
         },
         fetch: async (target) => {
-            const path = new URL(target).pathname.replace(/^\/firmware\//, "");
+            const url = new URL(target);
+            assert.equal(url.origin, "https://spurenleser-tracker.github.io");
+            const path = url.pathname.replace(/^\/firmware\//, "");
             if (path === "manifest.json" || path === "manifest-install.json") {
                 const parts = path === "manifest.json" ? updateParts : installParts;
                 return {
