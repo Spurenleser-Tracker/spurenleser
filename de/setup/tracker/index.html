@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tracker einrichten | Spurenleser</title>
+  <meta name="description" content="Prüfe vor dem Flashen die Platinenkennzeichnung. Schließe Mobilfunk- und GNSS-Antennen an. Nutze eine SIM mit Daten und SMS und deaktiviere ihre PIN-Abfrage.">
+  <link rel="canonical" href="https://spurenleser-tracker.github.io/spurenleser/de/setup/tracker/">
+  <link rel="alternate" hreflang="en" href="https://spurenleser-tracker.github.io/spurenleser/setup/tracker/"><link rel="alternate" hreflang="ru" href="https://spurenleser-tracker.github.io/spurenleser/ru/setup/tracker/"><link rel="alternate" hreflang="uk" href="https://spurenleser-tracker.github.io/spurenleser/uk/setup/tracker/"><link rel="alternate" hreflang="de" href="https://spurenleser-tracker.github.io/spurenleser/de/setup/tracker/"><link rel="alternate" hreflang="x-default" href="https://spurenleser-tracker.github.io/spurenleser/setup/tracker/">
+  <link rel="icon" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="../../"><img src="../../../favicon.svg" width="32" height="32" alt="">Spurenleser</a>
+    <nav class="languages" aria-label="Sprache"><a href="../../../setup/tracker/" lang="en" hreflang="en" aria-label="English">EN</a><a href="../../../ru/setup/tracker/" lang="ru" hreflang="ru" aria-label="Русский">RU</a><a href="../../../uk/setup/tracker/" lang="uk" hreflang="uk" aria-label="Українська">UK</a><a href="../../../de/setup/tracker/" lang="de" hreflang="de" aria-label="Deutsch" aria-current="page">DE</a></nav>
+  </div></header>
+  <div class="wrap guide">
+    <nav aria-label="Einrichtungsanleitungen"><p class="eyebrow">Einrichtungsanleitungen</p><a href="../server/">1. Server und Datenbank</a><a href="../web/">2. Web-App und HTTPS</a><a href="../tracker/" aria-current="step">3. Tracker einrichten</a><a href="../android/">4. Android-App</a><a href="../external-trackers/">5. GPS-Tracker von Drittanbietern</a></nav>
+    <main id="main" tabindex="-1">
+      <h1>Tracker einrichten</h1>
+      <p class="lead">Prüfe vor dem Flashen die Platinenkennzeichnung. Schließe Mobilfunk- und GNSS-Antennen an. Nutze eine SIM mit Daten und SMS und deaktiviere ihre PIN-Abfrage.</p>
+      <aside class="external-note">
+        <strong>Experimentelle Unterstützung</strong>
+        <p>Diese Flash-Anleitung gilt nur für Spurenleser-Platinen. Behalte bei Drittanbieter-Trackern die Original-Firmware.</p>
+        <a href="../external-trackers/">GPS-Tracker von Drittanbietern →</a>
+      </aside>
+      <p><a href="https://github.com/Spurenleser-Tracker/firmware/blob/main/docs/board-setup.md">Projektdokumentation ↗</a></p>
+      
+      <section><h2>1. Platine auswählen</h2><p>Die folgenden Befehle gelten für eine leere T-SIM7000G PCB 20200415 mit 16 MiB Flash. Halte bei einer T-Call A7670E V1.0 (4 MiB) hier an und folge der unten verlinkten T-Call-Anleitung. Sichere bei einem vorhandenen Tracker den Flash und folge der Update-Anleitung, damit Einstellungen und Telemetrie erhalten bleiben.</p></section><section><h2>2. Aus dem Quellcode installieren</h2><p>Aktiviere ESP-IDF 6.1.1 auf deinem Computer. Entferne die microSD-Karte und schließe ein USB-Datenkabel an. Ersetze /dev/ttyUSB0 durch den Port der Platine. Die USB-Einrichtung erfordert Firmware 0.13.6 oder neuer. Prüfe die Version vor der Nutzung eines fertigen Images.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/firmware.git
+cd firmware
+idf.py build
+idf.py -p /dev/ttyUSB0 flash
+python tools/usb_setup.py --port /dev/ttyUSB0</code></pre></section><section><h2>3. Tracker verknüpfen</h2><p>Gib die Telefonnummer des Eigentümers mit Ländervorwahl und eine neue PIN mit 6–8 Ziffern ein. Führe bei tracker&gt; NETWORK aus und gib den APN des Anbieters sowie deine eigene HTTPS-Adresse statt der Standardadresse ein. Führe UPLOAD NOW aus und danach GET CLOUD, bis registered=1 erscheint. Falls die Registrierung stockt, prüfe mobile Daten und Serveradresse.</p></section><section><h2>4. Erste Position prüfen</h2><p>Führe GET CLAIM ohne öffentliche Protokollierung aus. Öffne die Trackerauswahl im Web und wähle Tracker hinzufügen. Wähle Ich habe bereits einen Verknüpfungscode, füge die Antwort ein und gib einen Namen ein. Bring den Tracker ins Freie, führe UPLOAD NOW aus und prüfe den Zeitstempel auf der Karte. Halte PIN und Verknüpfungscode geheim.</p></section>
+      <a class="button primary" href="../android/">Weiter · Android-App →</a>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Android-App | Spurenleser</title>
+  <meta name="description" content="Optional, wenn du die Web-App nutzt. Du brauchst ein Telefon mit Android 8 oder neuer und einen Computer mit JDK 17, Git, Android SDK 35, Build Tools 35.0.0 und adb.">
+  <link rel="canonical" href="https://spurenleser-tracker.github.io/spurenleser/de/setup/android/">
+  <link rel="alternate" hreflang="en" href="https://spurenleser-tracker.github.io/spurenleser/setup/android/"><link rel="alternate" hreflang="ru" href="https://spurenleser-tracker.github.io/spurenleser/ru/setup/android/"><link rel="alternate" hreflang="uk" href="https://spurenleser-tracker.github.io/spurenleser/uk/setup/android/"><link rel="alternate" hreflang="de" href="https://spurenleser-tracker.github.io/spurenleser/de/setup/android/"><link rel="alternate" hreflang="x-default" href="https://spurenleser-tracker.github.io/spurenleser/setup/android/">
+  <link rel="icon" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="../../"><img src="../../../favicon.svg" width="32" height="32" alt="">Spurenleser</a>
+    <nav class="languages" aria-label="Sprache"><a href="../../../setup/android/" lang="en" hreflang="en" aria-label="English">EN</a><a href="../../../ru/setup/android/" lang="ru" hreflang="ru" aria-label="Русский">RU</a><a href="../../../uk/setup/android/" lang="uk" hreflang="uk" aria-label="Українська">UK</a><a href="../../../de/setup/android/" lang="de" hreflang="de" aria-label="Deutsch" aria-current="page">DE</a></nav>
+  </div></header>
+  <div class="wrap guide">
+    <nav aria-label="Einrichtungsanleitungen"><p class="eyebrow">Einrichtungsanleitungen</p><a href="../server/">1. Server und Datenbank</a><a href="../web/">2. Web-App und HTTPS</a><a href="../tracker/">3. Tracker einrichten</a><a href="../android/" aria-current="step">4. Android-App</a><a href="../external-trackers/">5. GPS-Tracker von Drittanbietern</a></nav>
+    <main id="main" tabindex="-1">
+      <h1>Android-App</h1>
+      <p class="lead">Optional, wenn du die Web-App nutzt. Du brauchst ein Telefon mit Android 8 oder neuer und einen Computer mit JDK 17, Git, Android SDK 35, Build Tools 35.0.0 und adb.</p>
+      <aside class="external-note">
+        <strong>Experimentelle Unterstützung</strong>
+        <p>Öffne in Versionen mit Einrichtungsassistent Geräte und tippe auf +. Wähle für Spurenleser Bluetooth oder SMS oder wähle ein Drittanbieter-Modell. Falls SMS-Berechtigungen fehlen, sende die Nachricht selbst und gib die Antwort ein.</p>
+        <a href="../external-trackers/">GPS-Tracker von Drittanbietern →</a>
+      </aside>
+      <p><a href="https://github.com/Spurenleser-Tracker/android/blob/main/docs/building.md">Projektdokumentation ↗</a></p>
+      
+      <section><h2>1. Signierte Release-APK bauen</h2><p>Setze JAVA_HOME auf JDK 17 und ANDROID_HOME auf das SDK-Verzeichnis. Akzeptiere die SDK-Lizenzen in Android Studio. Öffne dort das geklonte Projekt. Wähle Build → Generate Signed Bundle / APK → APK, wähle oder erstelle einen privaten Keystore außerhalb des Repositories und wähle release. Sichere den Schlüssel für Updates.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/android.git
+cd android</code></pre></section><section><h2>2. Auf dem Telefon installieren</h2><p>Aktiviere USB-Debugging und autorisiere deinen Computer. Ersetze SERIAL durch die Geräte-ID aus adb devices und APK_PATH durch den Pfad zur signierten APK. Deaktiviere USB-Debugging nach der Installation. Bei abweichender Signatur baue die APK mit dem ursprünglichen Schlüssel neu. Beim Deinstallieren gehen lokale Bluetooth-Schlüssel verloren.</p><pre tabindex="0"><code>adb devices
+adb -s SERIAL install -r &quot;APK_PATH&quot;
+</code></pre></section><section><h2>3. Karte öffnen</h2><p>Ersetze vor der Anmeldung den Standardserver durch deine HTTPS-Adresse, zum Beispiel https://tracker.example.org, ohne /v1. Nutze dasselbe Konto wie im Web. Der verknüpfte Tracker sollte automatisch erscheinen. Falls nicht, prüfe zuerst Domain und Konto.</p></section>
+      <a class="button primary" href="../external-trackers/">Weiter · GPS-Tracker von Drittanbietern →</a>
+    </main>
+  </div>
+</body>
+</html>

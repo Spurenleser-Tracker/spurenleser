@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Server und Datenbank | Spurenleser</title>
+  <meta name="description" content="Beginne auf einem frischen Linux-Host mit Git, Python 3, Docker Engine, Compose v2 und curl. Führe die Befehle in einem Terminal aus.">
+  <link rel="canonical" href="https://spurenleser-tracker.github.io/spurenleser/de/setup/server/">
+  <link rel="alternate" hreflang="en" href="https://spurenleser-tracker.github.io/spurenleser/setup/server/"><link rel="alternate" hreflang="ru" href="https://spurenleser-tracker.github.io/spurenleser/ru/setup/server/"><link rel="alternate" hreflang="uk" href="https://spurenleser-tracker.github.io/spurenleser/uk/setup/server/"><link rel="alternate" hreflang="de" href="https://spurenleser-tracker.github.io/spurenleser/de/setup/server/"><link rel="alternate" hreflang="x-default" href="https://spurenleser-tracker.github.io/spurenleser/setup/server/">
+  <link rel="icon" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="../../"><img src="../../../favicon.svg" width="32" height="32" alt="">Spurenleser</a>
+    <nav class="languages" aria-label="Sprache"><a href="../../../setup/server/" lang="en" hreflang="en" aria-label="English">EN</a><a href="../../../ru/setup/server/" lang="ru" hreflang="ru" aria-label="Русский">RU</a><a href="../../../uk/setup/server/" lang="uk" hreflang="uk" aria-label="Українська">UK</a><a href="../../../de/setup/server/" lang="de" hreflang="de" aria-label="Deutsch" aria-current="page">DE</a></nav>
+  </div></header>
+  <div class="wrap guide">
+    <nav aria-label="Einrichtungsanleitungen"><p class="eyebrow">Einrichtungsanleitungen</p><a href="../server/" aria-current="step">1. Server und Datenbank</a><a href="../web/">2. Web-App und HTTPS</a><a href="../tracker/">3. Tracker einrichten</a><a href="../android/">4. Android-App</a><a href="../external-trackers/">5. GPS-Tracker von Drittanbietern</a></nav>
+    <main id="main" tabindex="-1">
+      <h1>Server und Datenbank</h1>
+      <p class="lead">Beginne auf einem frischen Linux-Host mit Git, Python 3, Docker Engine, Compose v2 und curl. Führe die Befehle in einem Terminal aus.</p>
+      <aside class="external-note">
+        <strong>Experimentelle Unterstützung</strong>
+        <p>Drittanbieter-Tracker benötigen separate TCP-Listener. Aktiviere das Protokoll in einem privaten Netz. Die Pakete sind unverschlüsselt und eine IMEI lässt sich fälschen. Der HTTPS-Proxy bedient die App und eigene Tracker.</p>
+        <a href="../external-trackers/">GPS-Tracker von Drittanbietern →</a>
+      </aside>
+      <p><a href="https://github.com/Spurenleser-Tracker/backend/blob/main/docs/development.md">Projektdokumentation ↗</a></p>
+      
+      <section><h2>1. Zugangsdaten erstellen</h2><p>Nur für eine neue Datenbank. Sichere backend.env und mongo-keyfile an einem geschützten Ort. Bei einer bestehenden Installation behältst du die ursprünglichen Dateien und das Datenbank-Volume und überspringst die Initialisierung.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/backend.git
+cd backend
+python3 scripts/init_env.py
+sudo chown 999:999 &quot;$HOME/.config/spurenleser/secrets/mongo-keyfile&quot;</code></pre></section><section><h2>2. MongoDB einmalig initialisieren</h2><p>Compose hält MongoDB in einem privaten Netzwerk. Starte das Replikatset mit einem Knoten und warte, bis es einen primären Knoten gewählt hat.</p><pre tabindex="0"><code>ENV_FILE=&quot;$HOME/.config/spurenleser/secrets/backend.env&quot;
+docker compose --env-file &quot;$ENV_FILE&quot; up -d --wait mongo
+docker compose --env-file &quot;$ENV_FILE&quot; exec mongo mongosh --quiet --eval &#x27;
+  db.getSiblingDB(&quot;admin&quot;).auth(process.env.MONGO_INITDB_ROOT_USERNAME, process.env.MONGO_INITDB_ROOT_PASSWORD)
+  if (!db.getSiblingDB(&quot;local&quot;).system.replset.findOne()) {
+    rs.initiate({_id:&quot;rs0&quot;,members:[{_id:0,host:&quot;mongo:27017&quot;}]})
+  }
+  for (let i = 0; i &lt; 60 &amp;&amp; !db.hello().isWritablePrimary; i++) sleep(1000)
+  if (!db.hello().isWritablePrimary) throw Error(&quot;No primary after 60 seconds&quot;)
+&#x27;</code></pre></section><section><h2>3. API prüfen</h2><p>Führe die Befehle im Verzeichnis backend aus. /readyz sollte HTTP 200 liefern. Falls das fehlschlägt, prüfe den Eigentümer der Schlüsseldatei und die Logs mit dem letzten Befehl. Lass Port 18088 nur auf localhost erreichbar.</p><pre tabindex="0"><code>ENV_FILE=&quot;$HOME/.config/spurenleser/secrets/backend.env&quot;
+docker compose --env-file &quot;$ENV_FILE&quot; up --build -d api
+curl -fi --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:18088/readyz
+docker compose --env-file &quot;$ENV_FILE&quot; logs --tail 30 api mongo</code></pre></section>
+      <a class="button primary" href="../web/">Weiter · Web-App und HTTPS →</a>
+    </main>
+  </div>
+</body>
+</html>

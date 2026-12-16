@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8f4">
+  <title>USB-Firmware-Installer | Spurenleser</title>
+  <meta name="description" content="Installiere die neueste Spurenleser-Firmware für LILYGO T-SIM7000G mit 16 MB Flash.">
+  <link rel="canonical" href="https://spurenleser-tracker.github.io/spurenleser/de/install/">
+  <link rel="alternate" hreflang="en" href="https://spurenleser-tracker.github.io/spurenleser/install/"><link rel="alternate" hreflang="ru" href="https://spurenleser-tracker.github.io/spurenleser/ru/install/"><link rel="alternate" hreflang="uk" href="https://spurenleser-tracker.github.io/spurenleser/uk/install/"><link rel="alternate" hreflang="de" href="https://spurenleser-tracker.github.io/spurenleser/de/install/"><link rel="alternate" hreflang="x-default" href="https://spurenleser-tracker.github.io/spurenleser/install/">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../style.css">
+  <script type="module" src="../../installer.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../de/"><img src="../../favicon.svg" width="32" height="32" alt="">Spurenleser</a>
+      <nav class="languages" aria-label="Sprache"><a href="../../install/" lang="en" hreflang="en" aria-label="English" title="English">EN</a><a href="../../ru/install/" lang="ru" hreflang="ru" aria-label="Русский" title="Русский">RU</a><a href="../../uk/install/" lang="uk" hreflang="uk" aria-label="Українська" title="Українська">UK</a><a href="../../de/install/" lang="de" hreflang="de" aria-label="Deutsch" title="Deutsch" aria-current="page">DE</a></nav>
+    </div>
+  </header>
+  <main class="wrap block installer" id="main" tabindex="-1">
+    <p class="eyebrow">LILYGO T-SIM7000G · 20200415</p>
+    <h1>USB-Firmware-Installer</h1>
+    <p class="lead">Installiere die neueste Spurenleser-Firmware für LILYGO T-SIM7000G mit 16 MB Flash.</p>
+    <p><a href="https://spurenleser-tracker.github.io/spurenleser/de/setup/external-trackers/">GPS-Tracker von Drittanbietern ↗</a></p>
+    <p>Öffne diese Seite in Chrome oder Edge auf dem Computer. Entferne die microSD-Karte und schließe alle seriellen Monitore. Verbinde den Tracker mit einem USB-Datenkabel.</p>
+    <fieldset id="install-options" disabled autocomplete="off">
+      <legend>Installationsmodus auswählen</legend>
+      <label class="install-option">
+        <input type="radio" name="mode" value="update">
+        <span><strong>Vorhandenen Spurenleser-Tracker aktualisieren</strong><span>Der Installer prüft die Partitionstabelle tracker_ota_v1, schreibt die Firmware und setzt die OTA-Boot-Auswahl zurück. Zugangsdaten, Einstellungen und Telemetrieprotokoll bleiben erhalten.</span></span>
+      </label>
+      <label class="install-option">
+        <input type="radio" name="mode" value="install">
+        <span><strong>Erste Installation auf einer neuen Platine</strong><span>Dies schreibt Bootloader, Partitionstabelle und Firmware. Nur für eine neue Platine verwenden. Ab Firmware 0.12.0 werden Geräteschlüssel automatisch erzeugt. Stelle nach dem Flashen den Eigentümer und das Netzwerk per SMS oder in Android ein und verknüpfe den Tracker mit deinem Konto.</span></span>
+      </label>
+      <label class="install-confirm"><input type="checkbox" id="board-confirmed"> Ich habe die Kennzeichnung LILYGO T-SIM7000G mit Datum 20200415 auf der Platine geprüft und den richtigen Modus gewählt.</label>
+    </fieldset>
+    <p id="install-status" role="status" data-messages="{&quot;loading&quot;: &quot;USB-Installer wird geladen…&quot;, &quot;choose&quot;: &quot;Wähle einen Modus, um die neueste Firmware zu laden.&quot;, &quot;download&quot;: &quot;Firmware-Dateien werden geladen und geprüft…&quot;, &quot;ready&quot;: &quot;Firmware geprüft. Bestätige die Platine und wähle ihren USB-Port.&quot;, &quot;browser&quot;: &quot;Web Serial ist nicht verfügbar. Öffne den HTTPS-Installer in Chrome oder Edge auf dem Computer.&quot;, &quot;library&quot;: &quot;Das serielle Flash-Programm konnte nicht geladen werden. Lade die Seite für einen neuen Versuch neu.&quot;, &quot;unavailable&quot;: &quot;Diese Firmware konnte nicht geladen oder geprüft werden. Lade die Seite neu oder versuche es später erneut.&quot;, &quot;port&quot;: &quot;Wähle den seriellen USB-Port des Trackers.&quot;, &quot;connect&quot;: &quot;Verbindung und Prüfung des Flash-Chips…&quot;, &quot;chip&quot;: &quot;Flashen gestoppt. Dieser Modus erfordert einen ESP32 mit 16 MB Flash.&quot;, &quot;layout&quot;: &quot;Flashen gestoppt. Die installierte Partitionstabelle entspricht nicht tracker_ota_v1.&quot;, &quot;write&quot;: &quot;Firmware wird geschrieben. Lass das USB-Kabel angeschlossen.&quot;, &quot;done&quot;: &quot;Firmware geschrieben und Gerät zurückgesetzt.&quot;, &quot;failed&quot;: &quot;Flashen nicht abgeschlossen. Prüfe das USB-Kabel und schließe alle seriellen Monitore vor dem nächsten Versuch.&quot;}">USB-Installer wird geladen…</p>
+    <p id="firmware-release" hidden>
+      Firmware <strong id="firmware-version"></strong> · <a id="firmware-source">Quellcode-Commit</a>
+    </p>
+    <progress id="flash-progress" max="100" aria-label="Fortschritt beim Flashen" hidden></progress>
+    <button class="button primary" id="flash-button" type="button" disabled autocomplete="off">USB-Port auswählen und flashen</button>
+    <noscript><p>Aktiviere JavaScript für den USB-Installer.</p></noscript>
+    <p><a href="https://github.com/Spurenleser-Tracker/firmware/blob/main/docs/board-setup.md">Anleitung zur Platinenkonfiguration</a></p>
+  </main>
+</body>
+</html>

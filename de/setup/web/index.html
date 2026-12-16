@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web-App und HTTPS | Spurenleser</title>
+  <meta name="description" content="Nutze den API-Host aus Schritt 1. Installiere Caddy als Systemdienst und richte eine Domain für diesen Host ein. Erlaube eingehende TCP-Verbindungen auf Port 80 und 443.">
+  <link rel="canonical" href="https://spurenleser-tracker.github.io/spurenleser/de/setup/web/">
+  <link rel="alternate" hreflang="en" href="https://spurenleser-tracker.github.io/spurenleser/setup/web/"><link rel="alternate" hreflang="ru" href="https://spurenleser-tracker.github.io/spurenleser/ru/setup/web/"><link rel="alternate" hreflang="uk" href="https://spurenleser-tracker.github.io/spurenleser/uk/setup/web/"><link rel="alternate" hreflang="de" href="https://spurenleser-tracker.github.io/spurenleser/de/setup/web/"><link rel="alternate" hreflang="x-default" href="https://spurenleser-tracker.github.io/spurenleser/setup/web/">
+  <link rel="icon" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="../../"><img src="../../../favicon.svg" width="32" height="32" alt="">Spurenleser</a>
+    <nav class="languages" aria-label="Sprache"><a href="../../../setup/web/" lang="en" hreflang="en" aria-label="English">EN</a><a href="../../../ru/setup/web/" lang="ru" hreflang="ru" aria-label="Русский">RU</a><a href="../../../uk/setup/web/" lang="uk" hreflang="uk" aria-label="Українська">UK</a><a href="../../../de/setup/web/" lang="de" hreflang="de" aria-label="Deutsch" aria-current="page">DE</a></nav>
+  </div></header>
+  <div class="wrap guide">
+    <nav aria-label="Einrichtungsanleitungen"><p class="eyebrow">Einrichtungsanleitungen</p><a href="../server/">1. Server und Datenbank</a><a href="../web/" aria-current="step">2. Web-App und HTTPS</a><a href="../tracker/">3. Tracker einrichten</a><a href="../android/">4. Android-App</a><a href="../external-trackers/">5. GPS-Tracker von Drittanbietern</a></nav>
+    <main id="main" tabindex="-1">
+      <h1>Web-App und HTTPS</h1>
+      <p class="lead">Nutze den API-Host aus Schritt 1. Installiere Caddy als Systemdienst und richte eine Domain für diesen Host ein. Erlaube eingehende TCP-Verbindungen auf Port 80 und 443.</p>
+      <aside class="external-note">
+        <strong>Experimentelle Unterstützung</strong>
+        <p>Öffne auf der Karte Tracker auswählen → Tracker hinzufügen. Der Assistent zeigt jeweils eine SMS. Sende sie vom Telefon und füge die Antwort ein. Der Browser prüft den Text lokal.</p>
+        <a href="../external-trackers/">GPS-Tracker von Drittanbietern →</a>
+      </aside>
+      <p><a href="https://github.com/Spurenleser-Tracker/spurenleser/blob/main/web-app/README.md">Projektdokumentation ↗</a></p>
+      
+      <section><h2>1. Web-Client bauen</h2><p>Klonen genügt einmal. Führe für einen neuen Build den Compose-Befehl erneut im aktualisierten Verzeichnis spurenleser aus. Docker baut die App und startet nginx auf dem lokalen Port 18888. Die Demo auf GitHub Pages nutzt Beispieldaten.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/spurenleser.git
+cd spurenleser
+docker compose -p spurenleser-web -f - up --build -d &lt;&lt;&#x27;YAML&#x27;
+services:
+  web:
+    build:
+      context: ./web-app
+    restart: unless-stopped
+    ports:
+      - &quot;127.0.0.1:18888:8080&quot;
+YAML
+curl -I http://127.0.0.1:18888/</code></pre></section><section><h2>2. API-Anfragen weiterleiten</h2><p>Füge diesen Block in /etc/caddy/Caddyfile ein. Ersetze tracker.example.org überall durch deine Domain. Caddy leitet API-Anfragen an das Backend weiter und stellt die Karte unter derselben Adresse bereit.</p><pre tabindex="0"><code>tracker.example.org {
+    @api path /v1 /v1/* /healthz /readyz
+    handle @api {
+        reverse_proxy 127.0.0.1:18088 {
+            header_up X-Tracker-Client-IP {remote_host}
+        }
+    }
+    handle {
+        reverse_proxy 127.0.0.1:18888
+    }
+}</code></pre></section><section><h2>3. Aus einem anderen Netz testen</h2><p>Lade die Konfiguration nur nach erfolgreicher Prüfung neu. Erwarte HTTP 200. Öffne die Domain über Mobilfunk, registriere dich mit E-Mail und Passwort und melde dich an. Bei 502 ist meist einer der lokalen Ports nicht erreichbar.</p><pre tabindex="0"><code>sudo caddy validate --config /etc/caddy/Caddyfile &amp;&amp; sudo systemctl reload caddy
+curl -fi https://tracker.example.org/readyz</code></pre></section>
+      <a class="button primary" href="../tracker/">Weiter · Tracker einrichten →</a>
+    </main>
+  </div>
+</body>
+</html>
