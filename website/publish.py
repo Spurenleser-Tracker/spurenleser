@@ -12,7 +12,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 WEBSITE = ROOT / "website"
 PUBLIC = WEBSITE / "public"
-ORIGIN = "git@github.com:matviienkop/spurenleser.git"
+ORIGIN = "git@github.com:Spurenleser-Tracker/spurenleser.git"
 PAGES_REF = "refs/heads/gh-pages"
 
 

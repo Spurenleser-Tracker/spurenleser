@@ -9,8 +9,8 @@ from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC = ROOT / "public"
-SITE = "https://matviienkop.github.io/spurenleser/"
-GITHUB = "https://github.com/matviienkop/"
+SITE = "https://spurenleser-tracker.github.io/spurenleser/"
+GITHUB = "https://github.com/Spurenleser-Tracker/"
 BRANCH = "main"
 LANGUAGES = {"en": "English", "ru": "Русский", "uk": "Українська"}
 SECTIONS = ("features", "tracker", "screenshots", "system", "hardware", "limits", "start", "docs")
@@ -24,14 +24,14 @@ def repo_file(repo, path):
 
 DOC_LINKS = (
     repo_file("spurenleser", "README.md"),
-    repo_file("spurenleser-android-client", "README.md"),
-    repo_file("spurenleser-firmware", "README.md"),
-    repo_file("spurenleser-backend", "README.md"),
-    repo_file("spurenleser-backend", "firmware/README.md"),
+    repo_file("android", "README.md"),
+    repo_file("firmware", "README.md"),
+    repo_file("backend", "README.md"),
+    repo_file("backend", "firmware/README.md"),
 )
 START_LINKS = (
     repo_file("spurenleser", "docs/getting-started.md"),
-    repo_file("spurenleser-android-client", "docs/building.md"),
+    repo_file("android", "docs/building.md"),
 )
 
 
@@ -290,7 +290,7 @@ def render_installer(lang, ui, t):
     <progress id="flash-progress" max="100" aria-label="{escape(t["progress"])}" hidden></progress>
     <button class="button primary" id="flash-button" type="button" disabled autocomplete="off">{escape(t["flash"])}</button>
     <noscript><p>{escape(t["javascript"])}</p></noscript>
-    <p><a href="{repo_file("spurenleser-firmware", "docs/board-setup.md")}">{escape(t["setup"])}</a></p>
+    <p><a href="{repo_file("firmware", "docs/board-setup.md")}">{escape(t["setup"])}</a></p>
   </main>
 </body>
 </html>
@@ -344,7 +344,7 @@ def app_installer(bundle):
     for name in ("favicon.svg", "style.css"):
         shutil.copyfile(ROOT / name, destination / name)
     script = (ROOT / "installer.js").read_text(encoding="utf-8")
-    script = script.replace('const firmwareSite = "https://matviienkop.github.io/spurenleser-firmware/";',
+    script = script.replace('const firmwareSite = "https://spurenleser-tracker.github.io/firmware/";',
                             'const firmwareSite = new URL("./firmware/", import.meta.url).href;')
     (destination / "installer.js").write_text(script, encoding="utf-8")
     shutil.copytree(bundle, destination / "firmware")
