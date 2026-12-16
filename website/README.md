@@ -1,17 +1,27 @@
 # Spurenleser website
 
-The static website has pages in English, Russian and Ukrainian. GitHub Pages
-serves English at the project URL and the translations at `ru/` and `uk/`.
+The static website has pages in English, Russian, Ukrainian and German. GitHub Pages
+serves English at the project URL and the translations at `ru/`, `uk/` and `de/`.
 
 - [English](https://spurenleser-tracker.github.io/spurenleser/)
 - [Russian](https://spurenleser-tracker.github.io/spurenleser/ru/)
 - [Ukrainian](https://spurenleser-tracker.github.io/spurenleser/uk/)
+- [German](https://spurenleser-tracker.github.io/spurenleser/de/)
+
+## Experimental tracker catalog
+
+The [third-party setup guide](https://spurenleser-tracker.github.io/spurenleser/setup/external-trackers/)
+lists models from the backend tracker-setup.json catalog. Keep MODELS in
+guides.py in sync with that catalog. The site builds without a backend checkout.
+When a physical test passes, separate that model from the untested group and
+document the firmware version and functions verified.
 
 ## USB firmware installer
 
 The installer is available at [install/](https://spurenleser-tracker.github.io/spurenleser/install/),
-[ru/install/](https://spurenleser-tracker.github.io/spurenleser/ru/install/) and
-[uk/install/](https://spurenleser-tracker.github.io/spurenleser/uk/install/). It uses
+[ru/install/](https://spurenleser-tracker.github.io/spurenleser/ru/install/),
+[uk/install/](https://spurenleser-tracker.github.io/spurenleser/uk/install/) and
+[de/install/](https://spurenleser-tracker.github.io/spurenleser/de/install/). It uses
 Web Serial in desktop Chrome and Edge for the 16 MB LILYGO T-SIM7000G marked
 `20200415`. Confirm the marking before choosing the serial port.
 
@@ -48,7 +58,7 @@ node --test website/test-installer.mjs
 python3 -m http.server 4173 --bind 127.0.0.1 --directory website/public
 ```
 
-Open [the local preview](http://127.0.0.1:4173/) and check all three languages.
+Open [the local preview](http://127.0.0.1:4173/) and check all four languages.
 Use images supplied with the website. Keep device identifiers, coordinates,
 SMS contents and screenshots from personal devices out of published files.
 The site uses no analytics or tracking scripts.

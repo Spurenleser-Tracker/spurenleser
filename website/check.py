@@ -6,7 +6,7 @@ import struct
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 
-from guides import GUIDES
+from guides import GUIDES, MODELS, UNTESTED
 from build import guide_path, LANGUAGES, PUBLIC, SECTIONS, SHOTS, SITE, installer_path, lang_path
 
 
@@ -58,6 +58,12 @@ def verify_page(lang, path, *, installer=False, guide=None):
     ids = [attrs["id"] for _, attrs in page.tags if "id" in attrs]
     check(len(set(ids)) == len(ids), f"{path}: duplicate ids")
     if guide:
+        if guide == "external-trackers":
+            models = [a["data-model"] for a in page.find("a") if "data-model" in a]
+            check(len(set(models)) == len(MODELS) and sorted(models) == sorted(m[1] for m in MODELS),
+                  f"{path}: missing or duplicate tracker model")
+            check(UNTESTED[list(LANGUAGES).index(lang)] in path.read_text(encoding="utf-8"),
+                  f"{path}: missing hardware test status")
         steps = GUIDES[guide][3]
         sections = path.read_text(encoding="utf-8").split("<section>")[1:]
         index = list(LANGUAGES).index(lang)

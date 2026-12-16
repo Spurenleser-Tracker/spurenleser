@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 15173",
     "build": "tsc --noEmit && vite build",
-    "build:pages-demo": "tsc --noEmit && VITE_DEMO_ONLY=true VITE_BASE=./ vite build --outDir ../website/demo --emptyOutDir",
+    "build:pages-demo": "tsc --noEmit && VITE_GOOGLE_MAPS_KEY= VITE_DEMO_ONLY=true VITE_BASE=./ vite build --outDir ../website/demo --emptyOutDir",
     "preview": "vite preview --host 127.0.0.1 --port 15173",
     "test": "vitest run",
     "test:e2e": "playwright test"

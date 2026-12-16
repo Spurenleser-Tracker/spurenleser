@@ -97,5 +97,38 @@
       "done": "Прошивку записано. Пристрій перезавантажено.",
       "failed": "Прошивання не завершено. Перевірте USB-кабель і закрийте монітор послідовного порту перед повторною спробою."
     }
+  },
+  "de": {
+    "title": "USB-Firmware-Installer",
+    "description": "Installiere die neueste Spurenleser-Firmware für LILYGO T-SIM7000G mit 16 MB Flash.",
+    "connect": "Öffne diese Seite in Chrome oder Edge auf dem Computer. Entferne die microSD-Karte und schließe alle seriellen Monitore. Verbinde den Tracker mit einem USB-Datenkabel.",
+    "mode": "Installationsmodus auswählen",
+    "update": "Vorhandenen Spurenleser-Tracker aktualisieren",
+    "updateHelp": "Der Installer prüft die Partitionstabelle tracker_ota_v1, schreibt die Firmware und setzt die OTA-Boot-Auswahl zurück. Zugangsdaten, Einstellungen und Telemetrieprotokoll bleiben erhalten.",
+    "install": "Erste Installation auf einer neuen Platine",
+    "installHelp": "Dies schreibt Bootloader, Partitionstabelle und Firmware. Nur für eine neue Platine verwenden. Ab Firmware 0.12.0 werden Geräteschlüssel automatisch erzeugt. Stelle nach dem Flashen den Eigentümer und das Netzwerk per SMS oder in Android ein und verknüpfe den Tracker mit deinem Konto.",
+    "confirm": "Ich habe die Kennzeichnung LILYGO T-SIM7000G mit Datum 20200415 auf der Platine geprüft und den richtigen Modus gewählt.",
+    "version": "Firmware",
+    "source": "Quellcode-Commit",
+    "progress": "Fortschritt beim Flashen",
+    "flash": "USB-Port auswählen und flashen",
+    "setup": "Anleitung zur Platinenkonfiguration",
+    "javascript": "Aktiviere JavaScript für den USB-Installer.",
+    "status": {
+      "loading": "USB-Installer wird geladen…",
+      "choose": "Wähle einen Modus, um die neueste Firmware zu laden.",
+      "download": "Firmware-Dateien werden geladen und geprüft…",
+      "ready": "Firmware geprüft. Bestätige die Platine und wähle ihren USB-Port.",
+      "browser": "Web Serial ist nicht verfügbar. Öffne den HTTPS-Installer in Chrome oder Edge auf dem Computer.",
+      "library": "Das serielle Flash-Programm konnte nicht geladen werden. Lade die Seite für einen neuen Versuch neu.",
+      "unavailable": "Diese Firmware konnte nicht geladen oder geprüft werden. Lade die Seite neu oder versuche es später erneut.",
+      "port": "Wähle den seriellen USB-Port des Trackers.",
+      "connect": "Verbindung und Prüfung des Flash-Chips…",
+      "chip": "Flashen gestoppt. Dieser Modus erfordert einen ESP32 mit 16 MB Flash.",
+      "layout": "Flashen gestoppt. Die installierte Partitionstabelle entspricht nicht tracker_ota_v1.",
+      "write": "Firmware wird geschrieben. Lass das USB-Kabel angeschlossen.",
+      "done": "Firmware geschrieben und Gerät zurückgesetzt.",
+      "failed": "Flashen nicht abgeschlossen. Prüfe das USB-Kabel und schließe alle seriellen Monitore vor dem nächsten Versuch."
+    }
   }
 }

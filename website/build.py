@@ -14,7 +14,7 @@ PUBLIC = ROOT / "public"
 SITE = "https://spurenleser-tracker.github.io/spurenleser/"
 GITHUB = "https://github.com/Spurenleser-Tracker/"
 BRANCH = "main"
-LANGUAGES = {"en": "English", "ru": "Русский", "uk": "Українська"}
+LANGUAGES = {"en": "English", "ru": "Русский", "uk": "Українська", "de": "Deutsch"}
 SECTIONS = ("features", "tracker", "screenshots", "system", "hardware", "limits", "start", "docs")
 SHOTS = ("map-portrait", "history-portrait", "stops", "profiles", "devices-portrait",
          "history-landscape", "web-map", "web-history")
@@ -166,6 +166,7 @@ def render(lang, t, installer):
     </section>
     <section class="features band" id="features" aria-labelledby="features-title">
       <div class="wrap"><h2 id="features-title">{escape(t["features"]["title"])}</h2>
+      {external_note(list(LANGUAGES).index(lang), t["external"], "setup/")}
       <div class="cards">{cards(t["features"]["items"])}</div></div>
     </section>
     <section class="wrap block" id="tracker" aria-labelledby="tracker-title">
@@ -273,6 +274,7 @@ def render_installer(lang, ui, t):
     <p class="eyebrow">LILYGO T-SIM7000G · 20200415</p>
     <h1>{escape(t["title"])}</h1>
     <p class="lead">{escape(t["description"])}</p>
+    <p><a href="{SITE}{guide_path(lang, 'external-trackers')}">{escape(guides.GUIDES["external-trackers"][0][list(LANGUAGES).index(lang)])} ↗</a></p>
     <p>{escape(t["connect"])}</p>
     <fieldset id="install-options" disabled autocomplete="off">
       <legend>{escape(t["mode"])}</legend>
@@ -310,6 +312,31 @@ def guide_links(lang):
         f'<a href="setup/{slug}/">{number}. {escape(title[index])}</a>'
         for number, (slug, (title, *_)) in enumerate(guides.GUIDES.items(), 1)
     )
+
+
+def model_catalog(index):
+    groups = []
+    for key, (protocol, note) in guides.MODEL_INFO.items():
+        links = []
+        for brand, model, group, url in guides.MODELS:
+            if key == group:
+                links.append(f'<a data-model="{escape(model)}" href="{escape(url)}" rel="noreferrer">'
+                             f'{escape(brand)} {escape(model)} ↗</a>')
+        groups.append(f'<li><h3>{escape(protocol)}</h3><span>{escape(guides.UNTESTED[index])}</span>'
+                      f'<div>{"".join(links)}</div><p>{escape(note[index])}</p></li>')
+    return f'''<a class="button secondary" href="#setup">{guides.SETUP_LINK[index]} ↓</a>
+      <h2 id="models">{escape(guides.MODEL_TITLE[index])}</h2>
+      <p>{escape(guides.MODEL_NOTE[index])}</p>
+      <ul class="model-catalog" aria-labelledby="models">{"".join(groups)}</ul>'''
+
+
+def external_note(index, text, prefix):
+    label = guides.GUIDES["external-trackers"][0][index]
+    return f'''<aside class="external-note">
+        <strong>{escape(guides.EXPERIMENTAL[index])}</strong>
+        <p>{escape(text)}</p>
+        <a href="{prefix}external-trackers/">{escape(label)} →</a>
+      </aside>'''
 
 
 def render_guide(lang, ui, slug):
@@ -360,7 +387,9 @@ def render_guide(lang, ui, slug):
     <main id="main" tabindex="-1">
       <h1>{escape(title[index])}</h1>
       <p class="lead">{escape(summary[index])}</p>
+      {external_note(index, guides.RELATED[slug][index], "../") if slug in guides.RELATED else model_catalog(index)}
       <p><a href="{GITHUB}{docs}">{guides.SOURCE[index]} ↗</a></p>
+      {f'<h2 id="setup">{guides.SETUP_LINK[index]}</h2>' if slug == "external-trackers" else ""}
       {"".join(sections)}
       {onward}
     </main>
@@ -373,7 +402,7 @@ def render_guide(lang, ui, slug):
 def main():
     content = json.loads((ROOT / "content.json").read_text(encoding="utf-8"))
     if set(content) != set(LANGUAGES):
-        raise ValueError("Expected translations for English, Russian, and Ukrainian")
+        raise ValueError("Expected translations for English, Russian, Ukrainian, and German")
     installer = json.loads((ROOT / "installer-content.json").read_text(encoding="utf-8"))
     pages = {}
     for lang in LANGUAGES:
@@ -399,7 +428,7 @@ def main():
     for path in pages:
         ElementTree.SubElement(ElementTree.SubElement(sitemap, "url"), "loc").text = SITE + path
     ElementTree.ElementTree(sitemap).write(PUBLIC / "sitemap.xml", encoding="utf-8", xml_declaration=True)
-    print("Built English, Russian, and Ukrainian pages in website/public/")
+    print("Built English, Russian, Ukrainian, and German pages in website/public/")
 
 
 def app_installer(bundle):

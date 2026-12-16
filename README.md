@@ -1,6 +1,6 @@
 # Spurenleser
 
-[Project website](https://spurenleser-tracker.github.io/spurenleser/) · [Русский](https://spurenleser-tracker.github.io/spurenleser/ru/) · [Українська](https://spurenleser-tracker.github.io/spurenleser/uk/)
+[Project website](https://spurenleser-tracker.github.io/spurenleser/) · [Русский](https://spurenleser-tracker.github.io/spurenleser/ru/) · [Українська](https://spurenleser-tracker.github.io/spurenleser/uk/) · [Deutsch](https://spurenleser-tracker.github.io/spurenleser/de/)
 
 Spurenleser is a self-hosted GPS tracking system. A LILYGO tracker records its
 position and sends events over cellular HTTPS. The Android app shows the latest
@@ -12,7 +12,7 @@ confirmed device settings.
 
 | Guide | What it covers |
 | --- | --- |
-| [Website maintenance](website/README.md) | Build, preview and publish the English, Russian and Ukrainian project pages |
+| [Website maintenance](website/README.md) | Build, preview and publish the English, Russian, Ukrainian and German project pages |
 | [Getting started](docs/getting-started.md) | Set up the backend, provision a tracker, connect Android and verify the first upload |
 | [Architecture](docs/architecture.md) | Component boundaries, ownership, telemetry, commands and configuration |
 | [Hardware](docs/hardware.md) | Supported board, pin assignments, storage, battery sensing and tracking schedule |

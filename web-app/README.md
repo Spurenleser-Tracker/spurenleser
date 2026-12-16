@@ -4,8 +4,8 @@ A React and TypeScript SPA for the existing Spurenleser API. The map is the main
 workspace, following the Android application's model: select a tracker, inspect
 its last position, open a journey, and use device actions without leaving the map.
 PaNasMs Home provides the visual direction: Manrope, warm yellow accents, rounded
-floating panels and light/dark solid or translucent themes. English, Russian and
-Ukrainian are available in Profile.
+floating panels and light/dark solid or translucent themes. English, Russian,
+Ukrainian and German are available at sign-in and in Profile.
 
 ## Run locally
 
@@ -29,14 +29,20 @@ it is never substituted for a failed real request.
 - Google ID-token sign-in, email/password login and registration, session expiry,
   explicit server logout and password changes.
 - Paginated device list, one-time-code claim, rename and confirmed deletion.
-- Compact SMS setup guide inside Add tracker: SIM preparation, owner/PIN, APN
-  and server commands, expected replies and troubleshooting. SMS does not supply
-  the one-time claim code; the guide covers USB installation, automatic registration and owner-only code retrieval.
+- Open the tracker selector on the map and choose Add tracker. An empty
+  account shows the same action on the map. Send each command from your phone
+  and enter the reply in the wizard. Reply parsing runs in the browser.
+  Spurenleser uses the ID and one-time code returned by GET CLAIM. Third-party
+  models use IMEI enrollment and the assigned TCP destination. The wizard reads
+  setup_steps from the backend and verifies the returned address, port and mode.
+  Closing the wizard clears its local progress. Clipboard contents may persist.
 - Last position, speed, battery/source and timestamp; unknown readings remain
   unknown. Old coordinates are labelled as last known rather than live tracking.
 - Date/time range history with last-24-hours, last-2-days and last-week presets,
-  a 31-day limit, URL restoration, server cursor pagination, route polyline and
-  playback through recorded points. Loading another page extends the route.
+  a 31-day limit, URL restoration, automatic loading of all history pages, route polyline and
+  playback through recorded points. The API groups stops within 30 m of the first visit under
+  a parking marker. Select the marker to find its visits in the history panel,
+  then choose a visit to move playback to that point.
 - Read commands, confirmed settings and queued APN/Bluetooth/roaming changes.
   Pending commands are not presented as applied settings.
 - Received SMS pagination and device diagnostics. SMS text is rendered as text.
@@ -114,7 +120,7 @@ source attribution; see NOTICE and PANASMS-LICENSE.
 
 ## Shared catalog and connectivity
 
-Add tracker step 3 loads `/v1/operators`, with country/operator selectors and
+The mobile data section loads `/v1/operators`, with country/operator selectors and
 editable APN credentials. Generated SMS lines contain the selected values;
 blank username/password generate explicit clears. Roaming stays independent,
 defaults on for new devices and is unaffected by switching operator. Existing
@@ -129,7 +135,7 @@ and failed API requests remain distinct from known offline devices.
 ## New board setup and the local USB installer
 
 Firmware 0.12.0+ generates its own credentials and registers over mobile data.
-The SMS guide groups SET parameters into 160-unit GSM messages and keeps each
+The SMS wizard groups SET parameters into 160-unit GSM messages and keeps each
 read/upload command in a separate numbered card. GET CLAIM is owner-only and
 provides the ID and one-time code after registration. Legacy prepared boards
 continue to use their existing code or Android Bluetooth onboarding.

@@ -186,7 +186,8 @@ function OsmMap({
             iconSize: [22, 22],
             iconAnchor: [11, 11],
           }),
-          keyboard: false,
+          title: stop.label,
+          zIndexOffset: 1000,
         })
           .bindTooltip(stop.label)
           .on("click", () => stopSelect.current(stop.index))

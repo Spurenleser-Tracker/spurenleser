@@ -1,22 +1,22 @@
-import type { Device, Event, Commands, Sms } from "./types";
+import { stops, type Parking, type Device, type Event, type Commands, type Sms } from "./types";
 export const demoOnly = import.meta.env.VITE_DEMO_ONLY === "true";
 export const demoDevices: Device[] = [
   {
     id: "000000000001",
-    name: "Tracker 01",
+    name: "T-SIM7000G",
     created_at: "2026-12-01T10:00:00Z",
     connectivity: "online",
     last_seen_at: new Date(Date.now() - 45000).toISOString(),
-    expected_send_seconds: 300,
-    tracking_mode: "stationary",
+    expected_send_seconds: 1200,
+    tracking_mode: "energy_save",
   },
   {
     id: "000000000002",
-    name: "Tracker 02",
+    name: "T-Call A7670E",
     created_at: "2026-12-02T10:00:00Z",
     connectivity: "offline",
     last_seen_at: new Date(Date.now() - 7200000).toISOString(),
-    expected_send_seconds: 900,
+    expected_send_seconds: 600,
     tracking_mode: "stationary",
   },
 ];
@@ -76,9 +76,12 @@ function demoFixes(id: string, end: number): Fix[] {
     fixes.push({ at: leave, point: here, speed: 0, first });
     const path = demoPath(here, next, trip);
     const duration = (18 + ((trip * 7) % 15)) * 60000;
-    path.forEach((point, i) =>
-      fixes.push({ at: leave + ((i + 1) / (path.length + 1)) * duration, point, speed: 24 + ((i * 7 + trip) % 19) }),
-    );
+    for (const [i, point] of path.entries()) {
+      const at = leave + ((i + 1) / (path.length + 1)) * duration;
+      if (at >= end) return fixes;
+      fixes.push({ at, point, speed: 24 + ((i * 7 + trip) % 19) });
+    }
+    if (leave + duration >= end) return fixes;
     here = next;
     from = leave + duration;
   }
@@ -87,9 +90,9 @@ function demoFixes(id: string, end: number): Fix[] {
   fixes.push({ at: end, point: here, speed: 0, first });
   return fixes;
 }
-export function demoHistory(id: string, from: string, to: string): Event[] {
-  const end = Date.now() - (second(id) ? 2 * hour : 45000);
-  return demoFixes(id, end)
+const lastReport = (id: string) => Date.now() - (second(id) ? 2 * hour : 45000);
+export function demoHistory(id: string, from: string, to: string) {
+  const events = demoFixes(id, lastReport(id))
     .map(({ at, point: [latitude, longitude], speed, first }, index) => {
       const time = new Date(at).toISOString();
       return {
@@ -103,20 +106,33 @@ export function demoHistory(id: string, from: string, to: string): Event[] {
       };
     })
     .filter((event) => event.recorded_at >= new Date(from).toISOString() && event.recorded_at < new Date(to).toISOString());
+  // Synthetic visits reuse exact waypoints. Real tracks get their groups from the API.
+  const places = new Map<string, Parking>();
+  for (const visit of stops(events)) {
+    const [latitude, longitude] = visit.at;
+    const key = visit.at.join(",");
+    const spot: Parking = places.get(key) ?? { latitude, longitude, visits: [], visit_count: 0, total_ms: 0 };
+    const duration_ms = visit.from ? Date.parse(visit.to) - Date.parse(visit.from) : null;
+    spot.visits.push({ event_id: events[visit.index].event_id, from: visit.from, to: visit.to, duration_ms });
+    spot.visit_count++;
+    spot.total_ms = spot.total_ms === null || duration_ms === null ? null : spot.total_ms + duration_ms;
+    places.set(key, spot);
+  }
+  return { events, parking: [...places.values()] };
 }
 export function demoPosition(id: string): Event {
+  const end = lastReport(id);
+  const fix = demoFixes(id, end).at(-1)!;
   return {
     event_id: id,
     device: id,
     type: "position",
-    recorded_at: new Date(
-      Date.now() - (id.endsWith("2") ? 7200000 : 45000),
-    ).toISOString(),
-    received_at: new Date(Date.now() - 45000).toISOString(),
+    recorded_at: new Date(fix.at).toISOString(),
+    received_at: new Date(end).toISOString(),
     data: {
-      latitude: demoFixes(id, Date.now()).at(-1)!.point[0],
-      longitude: demoFixes(id, Date.now()).at(-1)!.point[1],
-      speed_kmh: 0,
+      latitude: fix.point[0],
+      longitude: fix.point[1],
+      speed_kmh: fix.speed,
       valid: true,
     },
   };
@@ -126,11 +142,9 @@ export function demoBattery(id: string): Event {
     ...demoPosition(id),
     type: "battery",
     data: {
-      battery_percent: id.endsWith("2") ? 42 : 78,
-      battery_mv: 3990,
-      power_source: "battery",
-      tracking_mode: "stationary",
-      cycle_seconds: id.endsWith("2") ? 900 : 300,
+      ...(second(id)
+        ? { power_source: "external", tracking_mode: "stationary", cycle_seconds: 30 }
+        : { power_source: "battery", tracking_mode: "energy_save", cycle_seconds: 300, battery_percent: 78, battery_mv: 3976 }),
     },
   };
 }

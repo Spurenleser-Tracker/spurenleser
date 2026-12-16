@@ -52,6 +52,7 @@ async function mock(page: Page, authenticated = true) {
             id: "test",
             country: "PL",
             name: "Test carrier",
+            notes: { en: "Internet profile", de: "Internetprofil" },
             apn: "test.apn",
             username: "",
             password: "",
@@ -146,6 +147,41 @@ test("Google exchanges the nonce, opens the map and never exposes the credential
   ).toContainText("Field tracker");
   expect(page.url()).not.toContain("token");
 });
+test("one parking pin opens both visits with independent playback positions", async ({ page }) => {
+  await mock(page);
+  const events = [0, 5, 15, 25].map((minutes, i) => ({
+    ...event,
+    event_id: "visit-" + i,
+    recorded_at: new Date(Date.parse(event.recorded_at) + minutes * 60000).toISOString(),
+    data: { ...event.data, latitude: 52.24 + (i >= 2 ? 0.00015 : 0) },
+    ...(i % 2 ? { stop: {
+      first: "visit-" + (i - 1), latitude: i === 1 ? 52.24 : 52.24015, longitude: 21.0121,
+    } } : {}),
+  }));
+  const parking = [{
+    latitude: 52.24, longitude: 21.0121, visit_count: 2, total_ms: 900000,
+    visits: [1, 3].map(i => ({
+      event_id: events[i].event_id, from: events[i - 1].recorded_at, to: events[i].recorded_at,
+      duration_ms: i === 1 ? 300000 : 600000,
+    })),
+  }];
+  await page.route("**/history?*", route => route.fulfill({ json: { events, parking, next_cursor: "" } }));
+  await page.goto("/");
+  await page.getByRole("navigation").getByRole("button", { name: "History" }).click();
+  const pin = page.locator(".map-canvas .stop-icon");
+  await expect(pin).toHaveCount(1);
+  await pin.click();
+  const visits = page.locator(".stop-list button");
+  await expect(visits).toHaveCount(2);
+  await expect(visits.first()).toBeFocused();
+  await expect(visits.first()).toContainText("5 min");
+  const slider = page.getByRole("slider", { name: "Point" }).last();
+  await expect(slider).toHaveValue("1");
+  await visits.last().click();
+  await expect(visits.last()).toContainText("10 min");
+  await expect(slider).toHaveValue("3");
+});
+
 test("history, route navigation and pending command feedback", async ({
   page,
 }) => {
@@ -162,6 +198,7 @@ test("history, route navigation and pending command feedback", async ({
     page.getByRole("slider", { name: "Point" }).last(),
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: /Stops/ })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Last position" })).toContainText("Journey ·");
   await page.locator(".stop-list button").click();
   await expect(page.getByRole("slider", { name: "Point" }).last()).toHaveValue("2");
   await expect(page.locator(".stop-list button")).toContainText("40 min");
@@ -330,61 +367,95 @@ test("Russian and Ukrainian, light theme and mobile message navigation", async (
   ).toBeVisible();
 });
 
-test("SMS setup explains provisioning and submits only the claim fields", async ({
-  page,
-}) => {
+test("German survives sign-in and reload, including the operator catalog and SMS wizard", async ({page}) => {
+  await page.setViewportSize({width:390, height:844});
+  await mock(page, false);
+  await page.goto("/");
+  await page.getByRole("combobox",{name:"Language"}).selectOption({label:"Deutsch"});
+  await expect(page.locator("html")).toHaveAttribute("lang","de");
+  await page.getByRole("button",{name:"Mock Google sign in"}).click();
+  await page.getByRole("navigation").getByRole("button", {name:"Profil",exact:true}).click();
+  await expect(page.getByRole("combobox",{name:"Sprache"})).toHaveValue("de");
+  await page.reload();
+  await expect(page.getByRole("heading",{name:"Profil",exact:true})).toBeVisible();
+  await page.goto("/");
+  await page.getByRole("button",{name:"Tracker auswählen"}).click();
+  await page.getByRole("button",{name:"Tracker hinzufügen",exact:true}).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator('a[href$="/de/install/"]')).toHaveCount(1);
+  await dialog.getByText("Mobile Daten konfigurieren",{exact:true}).click();
+  await dialog.getByRole("combobox",{name:"Mobilfunkanbieter",exact:true}).selectOption("test");
+  await expect(dialog.getByText("Internetprofil",{exact:false})).toBeVisible();
+  await dialog.getByRole("button",{name:"SMS-Einrichtung starten"}).click();
+  await expect(dialog.locator(".sms-command pre")).toHaveText("GET NETWORK");
+  await expect(dialog.getByLabel("Antwort des Trackers")).toBeVisible();
+  expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+async function openSetup(page: Page) {
+  await expect(page.locator(".topbar").getByRole("button", {name:"Add tracker"})).toHaveCount(0);
+  await page.getByRole("button", { name: "Choose tracker" }).click();
+  await page.locator("#summary-trackers").getByRole("button", { name:"Add tracker" }).click();
+  return page.getByRole("dialog");
+}
+
+async function replyTo(page: Page, command: string, reply: string) {
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator(".sms-command pre")).toHaveText(command);
+  await dialog.getByLabel("Tracker reply").fill(reply);
+  await dialog.getByRole("button",{name:"Check reply and continue"}).click();
+}
+
+test("empty account opens setup and accepts an existing claim reply", async ({page}) => {
+  await mock(page);
+  await page.route("**/v1/devices?after=*", route => route.fulfill({json:{devices:[],next_cursor:""}}));
+  await page.goto("/");
+  await page.getByRole("button",{name:"Add tracker",exact:true}).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button",{name:"I already have a linking code"}).click();
+  const input = dialog.getByLabel("Paste the GET CLAIM reply",{exact:false});
+  await input.fill("OK id=000000000002 claim=claim_0123456789abcdef0123456789abcdef");
+  await expect(dialog.locator("[name=device_id]")).toHaveValue("000000000002");
+  await input.fill("ERR REGISTRATION_PENDING");
+  await expect(dialog.locator("[name=claim_code]")).toHaveValue("");
+  await expect(dialog.getByRole("alert")).toBeVisible();
+});
+
+test("SMS setup explains provisioning and submits only the claim fields", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await mock(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Add tracker", exact: true }).click();
-  const dialog = page.getByRole("dialog");
-  await expect(
-    dialog.getByText("The website does not send SMS or connect to Bluetooth.", {
-      exact: false,
-    }),
-  ).toBeVisible();
-  await dialog.getByText("2. Set the owner", { exact: true }).click();
-  await expect(
-    dialog.locator("pre").filter({ hasText: "SET OWNER" }),
-  ).toHaveText("SET OWNER OWNER_PHONE PIN NEW_PIN");
-  await dialog.getByText("3. Configure mobile data", { exact: true }).click();
-  await dialog
-    .getByRole("combobox", { name: "SIM operator", exact: true })
-    .selectOption("test");
-  const commands = dialog.locator("details").filter({ hasText: "3. Configure mobile data" });
-  await expect(commands.getByText("Each card is a separate SMS.", { exact: false })).toBeVisible();
-  await expect(commands.locator("li")).toHaveCount(4);
-  await expect(commands.locator("pre")).toHaveText([
-    "SET APN test.apn APN_USER - APN_PASS - SERVER https://tracker.pmat.pp.ua ROAMING ON", "GET NETWORK", "GET CONFIG", "UPLOAD NOW",
-  ]);
-  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
-  await commands.getByRole("button", { name: "Copy SMS", exact: true }).first().click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("SET APN test.apn APN_USER - APN_PASS - SERVER https://tracker.pmat.pp.ua ROAMING ON");
-  await dialog.getByRole("checkbox", { name: "Roaming", exact: true }).uncheck();
-  await expect(commands.locator("pre").first()).toContainText("ROAMING OFF");
-  await dialog.getByRole("combobox", { name: "SIM operator", exact: true }).selectOption("auth");
-  await expect(commands.locator("pre").first()).toContainText("SET APN auth.apn APN_USER carrier APN_PASS secret");
-  await expect(
-    dialog.getByRole("checkbox", { name: "Roaming", exact: true }),
-  ).not.toBeChecked();
-  await dialog.getByRole("combobox", { name: "Country", exact: true }).selectOption("UA");
-  await expect(commands.locator("pre")).toHaveCount(0);
-  await dialog.getByRole("combobox", { name: "SIM operator", exact: true }).selectOption("ua-test");
-  await expect(commands.locator("pre").first()).toContainText("SET APN internet APN_USER - APN_PASS -");
-  await expect(commands.locator("pre").first()).toContainText("ROAMING OFF");
-  await dialog
-    .getByText("No device ID or claim code?", { exact: true })
-    .click();
-  await expect(
-    dialog.getByText("ERR LEGACY_PROVISIONING:", {
-      exact: false,
-    }),
-  ).toBeVisible();
-  await expect(dialog.locator("pre").filter({hasText: /^GET CLAIM$/})).toBeVisible();
-  await expect(dialog.getByText("Copy id=…", {exact:false})).toBeVisible();
+  const dialog = await openSetup(page);
+  await expect(dialog.getByText("The website does not send SMS", {exact:false})).toBeVisible();
+  await dialog.getByLabel("New tracker without an owner").check();
+  await dialog.getByLabel("Owner phone number").fill("+48123456789");
+  await dialog.getByLabel("New SMS PIN").fill("123456");
+  await dialog.getByText("Configure mobile data", {exact:false}).click();
+  const operator = dialog.getByRole("combobox",{name:"SIM operator"});
+  await operator.selectOption("auth");
+  await expect(dialog.getByLabel("APN username")).toHaveValue("carrier");
+  await dialog.getByRole("checkbox",{name:"Roaming",exact:true}).uncheck();
+  await dialog.getByRole("combobox",{name:"Country"}).selectOption("UA");
+  await operator.selectOption("ua-test");
+  await expect(dialog.getByRole("checkbox",{name:"Roaming",exact:true})).not.toBeChecked();
+  await dialog.getByText("No device ID or claim code?", {exact:true}).click();
+  await expect(dialog.getByText("ERR LEGACY_PROVISIONING:", {exact:false})).toBeVisible();
+  await dialog.getByRole("button",{name:"Start SMS setup"}).click();
+  await replyTo(page,"SET OWNER +48123456789 PIN 123456","Настройки сохранены. Параметров: 2.");
+  await replyTo(page,"GET NETWORK","OK apn=old server=https://old.example user=- pass_set=0");
+  const config = "SET APN internet APN_USER - APN_PASS - SERVER https://tracker.pmat.pp.ua ROAMING OFF";
+  await page.context().grantPermissions(["clipboard-read","clipboard-write"]);
+  await dialog.getByRole("button",{name:"Copy SMS"}).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(config);
+  await replyTo(page,config,"Настройки сохранены. Параметров: 5.");
+  await replyTo(page,"GET NETWORK","OK apn=internet server=https://tracker.pmat.pp.ua user=- pass_set=0");
+  await replyTo(page,"UPLOAD NOW","OK UPLOAD_QUEUED");
+  await replyTo(page,"GET CLOUD","OK upload=1 status=0 registered=0 claimed=0");
+  await expect(dialog.getByRole("alert")).toContainText("pending");
+  await replyTo(page,"GET CLOUD","OK upload=1 status=200 registered=1 claimed=0");
+  await replyTo(page,"GET CLAIM","OK id=000000000002 claim=claim_0123456789abcdef0123456789abcdef");
+  await expect(dialog.locator("[name=device_id]")).toHaveValue("000000000002");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await dialog.locator("[name=device_id]").fill("000000000002");
-  await dialog.locator("[name=claim_code]").fill("claim_synthetic_test");
   await dialog.locator("[name=name]").fill("New tracker");
   const claim = page.waitForRequest((r) =>
     r.url().endsWith("/v1/devices/claim"),
@@ -403,9 +474,11 @@ test("SMS setup explains provisioning and submits only the claim fields", async 
     .click();
   expect((await claim).postDataJSON()).toEqual({
     device_id: "000000000002",
-    claim_code: "claim_synthetic_test",
+    claim_code: "claim_0123456789abcdef0123456789abcdef",
     name: "New tracker",
   });
+  await replyTo(page,"UPLOAD NOW","OK UPLOAD_QUEUED");
+  await dialog.getByRole("button",{name:"Close",exact:true}).last().click();
   await expect(dialog).toHaveCount(0);
 });
 
@@ -435,6 +508,7 @@ test("offline state takes precedence over old motion and GPS", async ({
     summary.getByText("Online · Moving", { exact: true }),
   ).toHaveCount(0);
   await expect(summary).toContainText("Last contact");
+  await expect(summary).not.toContainText(/Last (known )?position/);
 });
 
 test.describe("history date ranges", () => {
@@ -554,7 +628,7 @@ test("switch trackers from the map card, markers and tracker list", async ({ pag
   const divider = () => card.locator(".metrics").evaluate((el) => el.getBoundingClientRect().top);
   const before = await divider();
   await icon.click();
-  await expect(card.locator(".tracker-drawer")).toHaveCSS("height", "113px");
+  await expect(card.locator(".tracker-drawer")).toHaveCSS("height", "157px");
   expect(await divider()).toBeCloseTo(before);
   await expect(list.locator('[aria-current="true"]')).toHaveText(device.name);
   await page.keyboard.press("Escape");
@@ -766,4 +840,65 @@ for (const width of [390, 1440]) test("personal places by click and address " + 
   await button("Save").click();
   await expect(page.locator(".place-item")).toContainText("Library");
   expect(rows[0]).toMatchObject({latitude:52.241,longitude:21.01,address:"Library, Main Road"});
+});
+
+test("external tracker keeps owner actions without firmware controls", async ({ page }) => {
+  await mock(page);
+  await page.route(/\/v1\/devices(\?.*)?$/, route =>
+    route.fulfill({ json: { devices: [{ ...device, protocol: "teltonika" }], next_cursor: "" } }),
+  );
+  const nativeRequests: string[] = [];
+  page.on("request", request => {
+    if (/\/(commands|sms|diagnostics)(\?|$)/.test(request.url())) nativeRequests.push(request.url());
+  });
+  await page.goto(`/#panel=device&device=${id}`);
+  await expect(page.locator(".device-toolbar code")).toHaveText("TELTONIKA");
+  await expect(page.getByRole("button", { name: "Rename", exact: true })).toBeVisible();
+  await expect(page.locator(".device-toolbar button")).toHaveCount(3);
+  expect(nativeRequests).toEqual([]);
+});
+
+test("external tracker uses model guidance and shows TCP setup after adding", async ({ page }) => {
+  await mock(page);
+  await page.route("**/v1/devices/external/models", route => route.fulfill({ json: {
+    models: [
+      { model: "FMC920", brand: "Teltonika", protocol: "teltonika", query_sms: "  getver", available: true, manual_url: "https://example.com/fmc920" },
+      { model: "GT06N", brand: "Concox", protocol: "gt06", query_sms: "PARAM#", available: true, manual_url: "https://example.com/gt06n" },
+      { model: "Eco5", brand: "Ruptela", protocol: "ruptela", query_sms: "", available: false, manual_url: "https://example.com/eco5" },
+    ],
+  } }));
+  await page.route("**/v1/devices/external", route => route.fulfill({ json: {
+    ...device, id: "000000000002", name: "Car", model: "GT06N", protocol: "gt06",
+    tcp_host: "track.example.com", tcp_port: 5023, setup_steps: [
+      {kind:"READ",command:"GPRSSET#"}, {kind:"APN",command:"APN,{apn}#"},
+      {kind:"SERVER",command:"SERVER,1,track.example.com,5023,0#"}, {kind:"VERIFY",command:"GPRSSET#"},
+    ],
+  } }));
+  await page.goto("/");
+  const dialog = await openSetup(page);
+  await dialog.getByRole("combobox", { name: "Tracker type" }).selectOption("external");
+  const model = dialog.getByRole("combobox", { name: "Tracker model" });
+  await model.selectOption("Eco5");
+  await expect(dialog.getByText("This model is currently unavailable for setup.")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Add tracker", exact: true })).toBeDisabled();
+  await model.selectOption("GT06N");
+  await expect(dialog.locator("pre")).toHaveText("PARAM#");
+  await dialog.getByLabel("IMEI").fill("IMEI:123456789012345;TIMER:20,20;");
+  await dialog.getByLabel("Name", { exact: true }).fill("Car");
+  const posted = page.waitForRequest(r => r.url().endsWith("/v1/devices/external"));
+  await dialog.getByRole("button", { name: "Add tracker", exact: true }).click();
+  expect((await posted).postDataJSON()).toEqual({ model: "GT06N", imei: "123456789012345", name: "Car" });
+  await expect(dialog.getByText("track.example.com:5023")).toBeVisible();
+  await dialog.getByRole("button",{name:"Start SMS setup"}).click();
+  await replyTo(page,"GPRSSET#","GPRS:ON; Server:1,old.example,1000,0;");
+  await replyTo(page,"SERVER,1,track.example.com,5023,0#","OK");
+  await replyTo(page,"GPRSSET#","GPRS:ON; Server:1,track.example.com,5023,1;");
+  await expect(dialog.getByRole("alert")).toContainText("differ");
+  await replyTo(page,"GPRSSET#","GPRS:ON; Server:1,track.example.com,5023,0;");
+  await expect(dialog.getByText("Settings confirmed.",{exact:false})).toBeVisible();
+  await page.route("**/v1/devices/000000000002/position", route => route.fulfill({ json: event }));
+  await dialog.getByRole("button", { name: "Check for GPS data" }).click();
+  await expect(dialog.getByText("Last GPS upload", { exact: false })).toBeVisible();
+  await dialog.getByRole("button", { name: "Close", exact: true }).last().click();
+  await expect(dialog).toHaveCount(0);
 });

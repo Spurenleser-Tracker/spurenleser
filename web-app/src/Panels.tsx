@@ -1,13 +1,14 @@
+import { checkReply, externalSteps, readImei, type Target, type ClaimFields } from "./smsSetup";
 import { Close as DialogClose } from "@radix-ui/react-dialog";
-import { useState, type FormEvent } from "react";
+import { useContext, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { request, devicePath } from "./api";
+import { request, devicePath, optionalEvent } from "./api";
 import { Button, Modal, Problem, IconButton } from "./ui";
 import { ProfilesSection } from "./Profiles";
 import { demoOnly } from "./demo";
-import { useText, type Language } from "./i18n";
+import { languageNames, LocaleContext, useText, type TextKey, type Language } from "./i18n";
 import { historyRange, recentRange, localDateTime, smsSettingsCommands } from "./types";
-import type { Commands, Device, Session, OperatorCatalog } from "./types";
+import type { Commands, Device, Session, OperatorCatalog, ExternalModel, SmsStep } from "./types";
 
 export function HistoryFilters({ range, apply, devices, device, choose }: {
   range: { from: string; to: string };
@@ -41,37 +42,159 @@ export function HistoryFilters({ range, apply, devices, device, choose }: {
   </form>;
 }
 
-function SmsCommands({ commands }: { commands: string[] }) {
+function SmsCommand({ command }: { command: string }) {
   const t = useText();
-  const [copied, setCopied] = useState(""), [failed, setFailed] = useState(false);
-  return (
-    <div className="sms-commands">
-      <p><strong>{t("smsSeparate")}</strong></p>
-      <ol>
-        {commands.map((command, index) => (
-          <li key={command}>
-            <div className="sms-command-heading">
-              <strong>SMS {index + 1}</strong>
-              <Button type="button" className="secondary" onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(command);
-                  setCopied(command);
-                  setFailed(false);
-                } catch {
-                  setFailed(true);
-                }
-              }}>{copied === command ? t("copied") : t("copySms")}</Button>
-            </div>
-            <pre>{command}</pre>
-          </li>
-        ))}
-      </ol>
-      <p role="status">{failed ? t("copySmsFailed") : copied ? t("copied") : ""}</p>
-    </div>
-  );
+  const [status, setStatus] = useState<"copied" | "copySmsFailed">();
+  return <div className="sms-command">
+    <pre>{command}</pre>
+    <Button className="secondary" onClick={async () => {
+      try {
+        await navigator.clipboard.writeText(command);
+        setStatus("copied");
+      } catch { setStatus("copySmsFailed"); }
+    }}>{t("copySms")}</Button>
+    <span role="status">{status && t(status)}</span>
+  </div>;
 }
 
-function SmsSetupGuide() {
+function SmsSequence({ steps, target, back, done }: {
+  steps: SmsStep[]; target: Target; back?: () => void; done: (claim?: ClaimFields) => void;
+}) {
+  const t = useText();
+  const [index, setIndex] = useState(0);
+  const [reply, setReply] = useState("");
+  const [error, setError] = useState<TextKey>();
+  const step = steps[index];
+  const hints = { READ: "readServer", OWNER: "smsOwnerReply", APN: "apnSmsHint",
+    SERVER: "writeServer", VERIFY: "verifyServer", CLOUD: "smsClaimText", CLAIM: "smsClaimText",
+    UPLOAD: "smsAfterClaim" } as const;
+  function move(to: number) {
+    setReply("");
+    setError(undefined);
+    setIndex(to);
+  }
+  return <form className="sms-sequence" onSubmit={(event) => {
+    event.preventDefault();
+    const result = checkReply(step,reply,target);
+    if (typeof result === "object") done(result);
+    else if (result !== "ok") setError(result);
+    else if (index + 1 === steps.length) done();
+    else move(index + 1);
+  }}>
+    <div className="sms-progress" aria-live="polite">
+      <strong>SMS {index + 1} / {steps.length}</strong>
+      <progress value={index + 1} max={steps.length} />
+    </div>
+    <p>{t("sendManual")}</p>
+    <SmsCommand key={index} command={step.command} />
+    {step.kind !== "UPLOAD" && <p className="muted">{t(step.kind === "VERIFY" && !target.port
+      ? "verifyNetwork" : hints[step.kind])}</p>}
+    <label>{t("replyLabel")}
+      <textarea key={index} required rows={3} value={reply} autoComplete="off" spellCheck={false}
+        maxLength={4096} onChange={(e) => { setReply(e.target.value); setError(undefined); }} />
+    </label>
+    {error && <p role="alert">{t(error)}</p>}
+    <footer className="actions">
+      {back && <Button onClick={() => index ? move(index - 1) : back()}>{t("back")}</Button>}
+      <Button type="submit" className="primary" disabled={!reply.trim()}>{t("nextSms")}</Button>
+    </footer>
+  </form>;
+}
+
+function CheckGps({ device, token }: { device: Device; token: string }) {
+  const language = useContext(LocaleContext);
+  const t = useText();
+  const fix = useQuery({
+    queryKey: ["setup-fix", device.id],
+    queryFn: ({signal}) => optionalEvent(devicePath(device.id, "/position"), token, signal),
+    enabled: false,
+    retry: false,
+  });
+  return <>
+    <p>{t("tcpWaiting")}</p>
+    <Button disabled={fix.isFetching} onClick={() => void fix.refetch()}>{t("checkGps")}</Button>
+    {fix.error ? <Problem error={fix.error} /> : fix.isSuccess && <p role="status">{fix.data
+      ? t("gpsReceived") + " " + new Date(fix.data.received_at).toLocaleString(language) : t("gpsWaiting")}</p>}
+  </>;
+}
+
+function ExternalSetup({ device, token }: { device: Device; token: string }) {
+  const t = useText();
+  const [apn, setApn] = useState("");
+  const [phase,setPhase] = useState<"prepare" | "sms" | "done">("prepare");
+  const steps = externalSteps(device);
+  if (!device.tcp_host || !device.tcp_port) return <p>{t("modelUnavailable")}</p>;
+  return <section className="external-setup sms-guide">
+    <h3>{device.model} · {t("tcpSetup")}</h3>
+    <pre>{device.tcp_host}:{device.tcp_port}</pre>
+    {device.protocol === "teltonika" && <p>{t("smsPrefixGuide")}</p>}
+    {device.protocol === "ruptela" && <p>{t("ecoSetup")}</p>}
+    {!steps.length ? <><p>{t("configuratorGuide")}</p><p>{t("tcpInstructions")}</p></>
+      : phase === "prepare" ? <>
+        <ModelTips hint={device.setup_hint} />
+        <p>{t("tcpSmsHint")}</p>
+        {steps.some(s => s.kind === "APN") && <>
+          <label>{t("optionalApn")}<input value={apn} onChange={e => setApn(e.target.value)}
+            maxLength={63} autoComplete="off" /></label>
+          <p className="muted">{t("apnSmsHint")}</p>
+        </>}
+        <Button className="primary" disabled={!/^[A-Za-z0-9._-]{0,63}$/.test(apn)}
+          onClick={() => setPhase("sms")}>{t("startSetup")}</Button>
+      </> : phase === "sms" ? <SmsSequence
+        target={{host:device.tcp_host,port:device.tcp_port}}
+        steps={steps.filter(s => s.kind !== "APN" || apn).map(s => ({...s,command:s.command.replace("{apn}",apn)}))}
+        back={() => setPhase("prepare")} done={() => setPhase("done")} />
+      : <p role="status">{t("setupVerified")}</p>}
+    {phase !== "sms" && <CheckGps device={device} token={token} />}
+    <ManualLink url={device.manual_url} />
+  </section>;
+}
+
+function ModelTips({ hint }: { hint?: string }) {
+  const t = useText();
+  return <>
+    {hint === "wake_window" && <p>{t("tat240Tip")}</p>}
+    {hint === "2g" && <p>{t("fmbTip")}</p>}
+    {hint === "authorized_utc" && <p>{t("gtPhoneTip")}</p>}
+  </>;
+}
+
+function ManualLink({ url }: { url?: string }) {
+  const t = useText();
+  return url && /^https:\/\//i.test(url)
+    ? <a href={url} target="_blank" rel="noreferrer">{t("manual")}</a> : null;
+}
+
+function ExternalIdentity({ model }: { model: ExternalModel }) {
+  const [input, setInput] = useState("");
+  const imei = readImei(input);
+  const t = useText();
+  return <section className="sms-guide">
+    {model.available && model.query_sms ? <>
+      <p>{t("queryGuide")}</p>
+      {model.protocol === "teltonika" && <p>{t("smsPrefixGuide")}</p>}
+      {model.protocol === "ruptela" && <p>{t("ecoSetup")}</p>}
+      <SmsCommand command={model.query_sms} />
+    </> : <p>{t("configuratorGuide")}</p>}
+    <ModelTips hint={model.setup_hint} />
+    {!model.available && <p role="status">{t("modelUnavailable")}</p>}
+    <ManualLink url={model.manual_url} />
+    {model.available && <>
+      <label>{t("imei")}<textarea value={input} rows={2} maxLength={4096} autoComplete="off" required
+        onChange={event => setInput(event.target.value)} /></label>
+      <p className="muted">{t("imeiReply")}</p>
+      <input type="hidden" name="imei" value={imei} />
+      {input && (imei ? <output>IMEI · {imei}</output> : <p role="alert">{t("invalid_external_device")}</p>)}
+    </>}
+  </section>;
+}
+
+function NativeSetup({ link }: { link: (fields: ClaimFields) => void }) {
+  const [first, setFirst] = useState(false);
+  const [owner, setOwner] = useState("");
+  const [pin, setPin] = useState("");
+  const [steps,setSteps] = useState<SmsStep[]>([]);
+  const language = useContext(LocaleContext);
   const t = useText();
   const [country, setCountry] = useState("PL"),
     [operator, setOperator] = useState(""),
@@ -87,6 +210,8 @@ function SmsSetupGuide() {
         : request<OperatorCatalog>("/operators", "", undefined, signal),
     staleTime: 3600000,
   });
+  const installer = import.meta.env.VITE_USB_INSTALLER_URL || "https://spurenleser-tracker.github.io/spurenleser/install/";
+  const installerUrl = language === "en" ? installer : installer.replace(/\/install\/$/, `/${language}/install/`);
   const profiles = catalog.data?.profiles || [];
   const countries = [...new Set(profiles.map((p) => p.country))];
   const profile = profiles.find((p) => p.id === operator);
@@ -99,7 +224,8 @@ function SmsSetupGuide() {
       ? window.location.origin
       : "https://tracker.pmat.pp.ua";
   let networkCommands: string[] = [];
-  if (valid) {
+  if (!apn && !username && !password) networkCommands = ["SET SERVER " + server];
+  else if (valid) {
     try {
       networkCommands = smsSettingsCommands([["APN", apn], ["APN_USER", username || "-"], ["APN_PASS", password || "-"], ["SERVER", server], ["ROAMING", roaming ? "ON" : "OFF"]]);
     } catch { /* Invalid GSM characters or an oversized setting cannot be sent as one SMS. */ }
@@ -111,17 +237,32 @@ function SmsSetupGuide() {
         <summary>{t("smsPrepare")}</summary>
         <p>{t("smsPrepareText")}</p>
         <p>{t("smsFirmware")}</p>
-        <p><a href={import.meta.env.VITE_USB_INSTALLER_URL || "https://spurenleser-tracker.github.io/spurenleser/install/"} target="_blank" rel="noreferrer">{t("usbInstaller")}</a></p>
+        <p><a href={installerUrl} target="_blank" rel="noreferrer">{t("usbInstaller")}</a></p>
       </details>
-      <details>
-        <summary>{t("smsOwner")}</summary>
-        <p>{t("smsOwnerText")}</p>
-        <SmsCommands commands={["SET OWNER OWNER_PHONE PIN NEW_PIN"]} />
-        <p>{t("smsOwnerReply")}</p>
-      </details>
-      <details>
-        <summary>{t("smsNetwork")}</summary>
-        <p>{t("smsNetworkText")}</p>
+      {steps.length ? <SmsSequence steps={steps} target={{host:server,apn}}
+        back={() => setSteps([])} done={fields => { if (fields) link(fields); }} />
+      : <form onSubmit={event => {
+        event.preventDefault();
+        const plan: SmsStep[] = [];
+        if (first) plan.push({kind:"OWNER",command:`SET OWNER ${owner} PIN ${pin}`});
+        plan.push({kind:"READ",command:"GET NETWORK"});
+        networkCommands.forEach(command => plan.push({kind:"SERVER",command}));
+        plan.push({kind:"VERIFY",command:"GET NETWORK"}, {kind:"UPLOAD",command:"UPLOAD NOW"},
+          {kind:"CLOUD",command:"GET CLOUD"}, {kind:"CLAIM",command:"GET CLAIM"});
+        setSteps(plan);
+      }}>
+        <label className="check"><input type="checkbox" checked={first}
+          onChange={e => setFirst(e.target.checked)} />{t("firstOwner")}</label>
+        {first && <>
+          <p className="muted">{t("secretNote")}</p>
+          <label>{t("ownerNumber")}<input type="tel" required pattern="[+][1-9][0-9]{6,14}" placeholder="+48123456789"
+            value={owner} onChange={e => setOwner(e.target.value)} /></label>
+          <label>{t("newPin")}<input type="password" autoComplete="new-password" required pattern="[0-9]{6,8}"
+            inputMode="numeric" maxLength={8} value={pin} onChange={e => setPin(e.target.value)} /></label>
+        </>}
+        <p>{t("networkOptional")}</p>
+        <details>
+          <summary>{t("smsNetwork")}</summary>
         <div className="operator-fields">
           {catalog.isPending && <p>{t("loading")}</p>}
           {catalog.error && (
@@ -175,7 +316,7 @@ function SmsSetupGuide() {
           </label>
           {profile && (
             <p className="muted">
-              {profile.note} {catalog.data?.verified_at}
+              {profile.notes?.[language] || profile.notes?.en || profile.note} {catalog.data?.verified_at}
             </p>
           )}
           <label>
@@ -203,7 +344,7 @@ function SmsSetupGuide() {
           </label>
           <label>
             {t("apnPassword")}
-            <input
+            <input type="password"
               value={password}
               maxLength={31}
               autoComplete="off"
@@ -215,7 +356,7 @@ function SmsSetupGuide() {
           </label>
           <label className="check">
             <input
-              type="checkbox"
+              type="checkbox" disabled={!apn}
               checked={roaming}
               onChange={(e) => setRoaming(e.target.checked)}
             />
@@ -223,17 +364,11 @@ function SmsSetupGuide() {
           </label>
           <p className="muted">{t("roamingDefault")}</p>
         </div>
-        {networkCommands.length ? (
-          <SmsCommands commands={[...networkCommands, "GET NETWORK", "GET CONFIG", "UPLOAD NOW"]} />
-        ) : (
-          <p role="status">{t("operatorRequired")}</p>
-        )}
-        <p>{t("smsNetworkReply")}</p>
-      </details>
-      <h3>{t("smsClaim")}</h3>
-      <p>{t("smsClaimText")}</p>
-      <SmsCommands commands={["GET CLOUD", "GET CLAIM"]} />
-      <p>{t("smsClaimReply")}</p>
+        </details>
+        {!networkCommands.length && <p role="status">{t("operatorRequired")}</p>}
+        <Button type="submit" className="primary" disabled={!networkCommands.length}>{t("startSetup")}</Button>
+        <Button onClick={() => link({device_id:"", claim_code:""})}>{t("manualClaim")}</Button>
+      </form>}
       <details>
         <summary>{t("smsNoCode")}</summary>
         <p>{t("smsNoCodeText")}</p>
@@ -241,7 +376,7 @@ function SmsSetupGuide() {
       <details>
         <summary>{t("smsTrouble")}</summary>
         <p>{t("smsTroubleText")}</p>
-        <SmsCommands commands={["STATUS", "LOC"]} />
+        <code>STATUS · LOC</code>
       </details>
     </section>
   );
@@ -262,7 +397,20 @@ export function DeviceAction({
 }) {
   const t = useText(),
     [dirty, setDirty] = useState(false),
+    [claim, setClaim] = useState<ClaimFields>(),
+    [claimReply,setClaimReply] = useState(""),
+    [uploaded,setUploaded] = useState(false),
+    [external, setExternal] = useState(false),
+    [modelId, setModelId] = useState(""),
+    [created, setCreated] = useState<Device>(),
     client = useQueryClient();
+  const catalog = useQuery({
+    queryKey: ["external-models"],
+    queryFn: ({ signal }) => request<{ models: ExternalModel[] }>("/devices/external/models", token, undefined, signal),
+    enabled: kind === "claim" && external,
+  });
+  const models = catalog.data?.models || [];
+  const model = models.find((item) => item.model === modelId) || models.find((item) => item.available);
   const action = useMutation({
     mutationFn: async (form: FormData) => {
       if (kind === "delete")
@@ -276,6 +424,11 @@ export function DeviceAction({
       const name = String(form.get("name")).trim();
       const bytes = new TextEncoder().encode(name).length;
       if (!bytes || bytes > 100) throw new Error("invalid_device_name");
+      if (kind === "claim" && external) {
+        const imei = String(form.get("imei")).trim();
+        if (!model?.available || !/^\d{15}$/.test(imei)) throw new Error("invalid_external_device");
+        return request<Device>("/devices/external", token, { model: model.model, imei, name });
+      }
       return request<Device>(
         kind === "claim" ? "/devices/claim" : devicePath(device!.id, "/name"),
         token,
@@ -290,6 +443,11 @@ export function DeviceAction({
     },
     onSuccess: async (result) => {
       await client.invalidateQueries({ queryKey: ["devices"] });
+      if (kind === "claim" && result) {
+        setCreated(result);
+        setDirty(false);
+        return;
+      }
       if (kind === "delete")
         client.removeQueries({
           predicate: (q) => q.queryKey.includes(device!.id),
@@ -304,31 +462,91 @@ export function DeviceAction({
         kind === "claim" ? "add" : kind === "rename" ? "rename" : "delete",
       )}
       description={
-        kind === "delete"
+        created ? created.name : kind === "delete"
           ? `${device?.name}: ${t("deleteHint")}`
           : kind === "claim"
-            ? t("addHint")
+            ? external ? t("thirdPartyTracker") : t("addHint")
             : device!.name
       }
-      onClose={onClose}
+      onClose={() => {
+        if (created) onDone(created.id);
+        onClose();
+      }}
       dirty={dirty}
       busy={action.isPending}
     >
-      {kind === "claim" && <SmsSetupGuide />}
-      <form
+      {created ? <>
+        <h3>{t("linkedSms")}</h3>
+        {external ? <ExternalSetup device={created} token={token} /> : <section className="sms-guide">
+          <p>{t("smsAfterClaim")}</p>
+          {!uploaded && <SmsSequence steps={[{kind:"UPLOAD",command:"UPLOAD NOW"}]}
+            target={{host:""}} done={() => setUploaded(true)} />}
+          <CheckGps device={created} token={token} />
+        </section>}
+        <footer className="actions"><Button className="primary" onClick={() => {
+          onDone(created.id);
+          onClose();
+        }}>{t("close")}</Button></footer>
+      </> : <>
+      {kind === "claim" && (
+              <label>
+                {t("trackerType")}
+                <select disabled={action.isPending} value={external ? "external" : "native"} onChange={(e) => {
+                  setExternal(e.target.value === "external");
+                  setClaim(undefined);
+                  action.reset();
+                }}>
+                  <option value="native">{t("nativeTracker")}</option>
+                  <option value="external">{t("thirdPartyTracker")}</option>
+                </select>
+              </label>
+      )}
+      {kind === "claim" && external && catalog.error && <Problem error={catalog.error} />}
+      {kind === "claim" && !external && !claim ?
+        <div onChange={() => setDirty(true)}><NativeSetup link={fields => {
+          setClaimReply("");
+          setClaim(fields);
+          setDirty(true);
+        }} /></div> : <form
         onChange={() => setDirty(true)}
         onSubmit={(e) => {
           e.preventDefault();
           action.mutate(new FormData(e.currentTarget));
         }}
       >
-        <fieldset disabled={action.isPending}>
+        <fieldset className={kind === "claim" ? "sms-guide" : undefined} disabled={action.isPending}>
           {kind === "claim" && (
             <>
+              {external ? <>
+                <label>{t("trackerModel")}
+                  <select name="model" value={model?.model || ""} onChange={(e) => {
+                    setModelId(e.target.value);
+                    action.reset();
+                  }} disabled={!models.length}>
+                    {!model && <option value="">—</option>}
+                    {models.map((item) => <option key={item.model} value={item.model}>{item.brand} {item.model}</option>)}
+                  </select>
+                </label>
+                {model && <ExternalIdentity key={model.model} model={model} />}
+              </> : <>
+              <label>{t("pasteClaim")}
+                <textarea autoComplete="off" rows={2} maxLength={1024} value={claimReply}
+                  onChange={event => {
+                    const value = event.target.value;
+                    setClaimReply(value);
+                    const parsed = checkReply({kind:"CLAIM",command:"GET CLAIM"},value,{host:""});
+                    setClaim(typeof parsed === "object" ? parsed : {device_id:"",claim_code:""});
+                    action.reset();
+                  }} />
+              </label>
+              {claimReply && !claim?.device_id && <p role="alert">{t("wrongReply")}</p>}
+              <p>{t("checkClaim")}</p>
+              <Button disabled={action.isPending} onClick={() => { setClaim(undefined); action.reset(); }}>{t("back")}</Button>
               <label>
                 {t("id")}
                 <input
-                  name="device_id"
+                  name="device_id" value={claim?.device_id || ""}
+                  onChange={e => { setClaimReply(""); setClaim({...claim!,device_id:e.target.value}); }}
                   required
                   pattern="[0-9a-f]{12}"
                   maxLength={12}
@@ -338,12 +556,14 @@ export function DeviceAction({
               <label>
                 {t("claimCode")}
                 <input
-                  name="claim_code"
+                  name="claim_code" value={claim?.claim_code || ""}
+                  onChange={e => { setClaimReply(""); setClaim({...claim!,claim_code:e.target.value}); }}
                   required
                   maxLength={128}
                   autoComplete="off"
                 />
               </label>
+              </>}
             </>
           )}
           {kind !== "delete" && (
@@ -358,7 +578,6 @@ export function DeviceAction({
               />
             </label>
           )}
-          {kind === "claim" && <p className="muted">{t("smsAfterClaim")}</p>}
           {action.error && <Problem error={action.error} />}
           <footer className="actions">
             <DialogClose asChild>
@@ -367,6 +586,7 @@ export function DeviceAction({
             <Button
               type="submit"
               className={kind === "delete" ? "danger" : "primary"}
+              disabled={kind === "claim" && external && !model?.available}
             >
               {action.isPending
                 ? t("loading")
@@ -380,7 +600,8 @@ export function DeviceAction({
             </Button>
           </footer>
         </fieldset>
-      </form>
+      </form>}
+      </>}
     </Modal>
   );
 }
@@ -473,6 +694,7 @@ export function DevicePanel({
   onAction: (kind: "rename" | "delete") => void;
   notify: (text: string) => void;
 }) {
+  const language = useContext(LocaleContext);
   const t = useText(),
     client = useQueryClient();
   const command = useMutation({
@@ -487,14 +709,23 @@ export function DevicePanel({
   const [editing, setEditing] = useState(false),
     [pendingText, setPendingText] = useState(""),
     [settingsDirty, setSettingsDirty] = useState(false);
+  const actions = (
+    <div role="group" aria-label={t("device")}>
+      <IconButton icon="share" label={t("shareTracker")} title={t("shareTracker")} disabled={demo} onClick={onShare} />
+      <IconButton icon="edit" label={t("rename")} title={t("rename")} disabled={demo} onClick={() => onAction("rename")} />
+      <IconButton icon="delete" label={t("delete")} title={t("delete")} disabled={demo} onClick={() => onAction("delete")} />
+    </div>
+  );
+  if (device.protocol) {
+    return <>
+      <div className="device-toolbar">{actions}<code>{device.protocol.toUpperCase()}</code></div>
+      <ExternalSetup key={device.id} device={device} token={token} />
+    </>;
+  }
   return (
     <>
       <div className="device-toolbar">
-        <div role="group" aria-label={t("device")}>
-          <IconButton icon="share" label={t("shareTracker")} title={t("shareTracker")} disabled={demo} onClick={onShare} />
-          <IconButton icon="edit" label={t("rename")} title={t("rename")} disabled={demo} onClick={() => onAction("rename")} />
-          <IconButton icon="delete" label={t("delete")} title={t("delete")} disabled={demo} onClick={() => onAction("delete")} />
-        </div>
+        {actions}
         <div role="group" aria-label={t("commands")}>
           {([
             ["STATUS", "status", "requestStatus"],
@@ -535,7 +766,7 @@ export function DevicePanel({
         {commands?.settings ? (
           <>
             <small>
-              {new Date(commands.settings.received_at).toLocaleString()}
+              {new Date(commands.settings.received_at).toLocaleString(language)}
             </small>
             <pre className="data-text">{commands.settings.result}</pre>
             <Button
@@ -654,9 +885,9 @@ export function Profile({
             value={language}
             onChange={(e) => setLanguage(e.target.value as Language)}
           >
-            <option value="en">English</option>
-            <option value="ru">Русский</option>
-            <option value="uk">Українська</option>
+            {Object.entries(languageNames).map(([code, name]) =>
+              <option key={code} value={code} lang={code}>{name}</option>
+            )}
           </select>
         </label>
         <label>

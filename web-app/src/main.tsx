@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Auth } from "./Auth";
 import { Dashboard } from "./App";
 import { readSession, request, ApiError } from "./api";
-import { LocaleContext, dictionaries, type Language } from "./i18n";
+import { LocaleContext, dictionaries, languageNames, type Language } from "./i18n";
 import type { Session } from "./types";
 import { demoOnly } from "./demo";
 import "./styles.css";
@@ -52,7 +52,7 @@ function Root() {
     const value =
       new URLSearchParams(window.location.search).get("lang") ||
       saved("tracker-language", "en");
-    return value in dictionaries ? (value as Language) : "en";
+    return Object.hasOwn(dictionaries, value) ? (value as Language) : "en";
   });
   const [theme, setTheme] = useState(() =>
       saved("tracker-theme", "dark") === "light" ? "light" : "dark",
@@ -144,9 +144,9 @@ function Root() {
                 value={language}
                 onChange={(e) => setLanguage(e.target.value as Language)}
               >
-                <option value="en">English</option>
-                <option value="ru">Русский</option>
-                <option value="uk">Українська</option>
+                {Object.entries(languageNames).map(([code, name]) =>
+                  <option key={code} value={code} lang={code}>{name}</option>
+                )}
               </select>
               <button
                 onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
@@ -194,11 +194,13 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
     return { failed: true };
   }
   render() {
+    const lang = document.documentElement.lang;
+    const labels = dictionaries[Object.hasOwn(dictionaries, lang) ? lang as Language : "en"];
     return this.state.failed ? (
       <main className="fatal">
         <h1>Spurenleser</h1>
-        <p>The interface could not be displayed.</p>
-        <button onClick={() => window.location.reload()}>Reload</button>
+        <p>{labels.displayError}</p>
+        <button onClick={() => window.location.reload()}>{labels.reloadApp}</button>
       </main>
     ) : (
       this.props.children
