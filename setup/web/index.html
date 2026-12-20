@@ -17,15 +17,15 @@
     <nav class="languages" aria-label="Language"><a href="../../setup/web/" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a><a href="../../ru/setup/web/" lang="ru" hreflang="ru" aria-label="Русский">RU</a><a href="../../uk/setup/web/" lang="uk" hreflang="uk" aria-label="Українська">UK</a><a href="../../de/setup/web/" lang="de" hreflang="de" aria-label="Deutsch">DE</a></nav>
   </div></header>
   <div class="wrap guide">
-    <nav aria-label="Setup guides"><p class="eyebrow">Setup guides</p><a href="../server/">1. Server and database</a><a href="../web/" aria-current="step">2. Web app and HTTPS</a><a href="../tracker/">3. Tracker setup</a><a href="../android/">4. Android app</a><a href="../external-trackers/">5. Third-party GPS trackers</a></nav>
+    <nav aria-label="Setup guides"><p class="eyebrow">Setup guides</p><a href="../server/">1. Server and database</a><a href="../web/" aria-current="step">2. Web app and HTTPS</a><a href="../tracker/">3. Tracker setup</a><a href="../android/">4. Android app</a><a href="../boards/">5. Supported boards</a><a href="../external-trackers/">6. Third-party GPS trackers</a></nav>
     <main id="main" tabindex="-1">
       <h1>Web app and HTTPS</h1>
       <p class="lead">Use the API host from step 1. Install Caddy as a system service and point a domain at this host. Allow inbound TCP ports 80 and 443.</p>
       <aside class="external-note">
         <strong>Experimental support</strong>
         <p>On the map, open Choose tracker → Add tracker. The wizard shows one SMS at a time. Send it from your phone and paste the reply. The browser checks the text locally.</p>
-        <a href="../external-trackers/">Third-party GPS trackers →</a>
       </aside>
+      <p class="catalog-links"><a href="../boards/">Supported boards →</a> · <a href="../external-trackers/">Third-party GPS trackers →</a></p>
       <p><a href="https://github.com/Spurenleser-Tracker/spurenleser/blob/main/web-app/README.md">Project documentation ↗</a></p>
       
       <section><h2>1. Build the web client</h2><p>Clone once. To rebuild, run the Compose command again from the updated spurenleser directory. Docker builds the app and runs nginx on local port 18888. The demo on GitHub Pages uses sample data.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/spurenleser.git

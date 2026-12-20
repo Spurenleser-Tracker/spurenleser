@@ -17,15 +17,15 @@
     <nav class="languages" aria-label="Sprache"><a href="../../../setup/web/" lang="en" hreflang="en" aria-label="English">EN</a><a href="../../../ru/setup/web/" lang="ru" hreflang="ru" aria-label="Русский">RU</a><a href="../../../uk/setup/web/" lang="uk" hreflang="uk" aria-label="Українська">UK</a><a href="../../../de/setup/web/" lang="de" hreflang="de" aria-label="Deutsch" aria-current="page">DE</a></nav>
   </div></header>
   <div class="wrap guide">
-    <nav aria-label="Einrichtungsanleitungen"><p class="eyebrow">Einrichtungsanleitungen</p><a href="../server/">1. Server und Datenbank</a><a href="../web/" aria-current="step">2. Web-App und HTTPS</a><a href="../tracker/">3. Tracker einrichten</a><a href="../android/">4. Android-App</a><a href="../external-trackers/">5. GPS-Tracker von Drittanbietern</a></nav>
+    <nav aria-label="Einrichtungsanleitungen"><p class="eyebrow">Einrichtungsanleitungen</p><a href="../server/">1. Server und Datenbank</a><a href="../web/" aria-current="step">2. Web-App und HTTPS</a><a href="../tracker/">3. Tracker einrichten</a><a href="../android/">4. Android-App</a><a href="../boards/">5. Unterstützte Platinen</a><a href="../external-trackers/">6. GPS-Tracker von Drittanbietern</a></nav>
     <main id="main" tabindex="-1">
       <h1>Web-App und HTTPS</h1>
       <p class="lead">Nutze den API-Host aus Schritt 1. Installiere Caddy als Systemdienst und richte eine Domain für diesen Host ein. Erlaube eingehende TCP-Verbindungen auf Port 80 und 443.</p>
       <aside class="external-note">
         <strong>Experimentelle Unterstützung</strong>
         <p>Öffne auf der Karte Tracker auswählen → Tracker hinzufügen. Der Assistent zeigt jeweils eine SMS. Sende sie vom Telefon und füge die Antwort ein. Der Browser prüft den Text lokal.</p>
-        <a href="../external-trackers/">GPS-Tracker von Drittanbietern →</a>
       </aside>
+      <p class="catalog-links"><a href="../boards/">Unterstützte Platinen →</a> · <a href="../external-trackers/">GPS-Tracker von Drittanbietern →</a></p>
       <p><a href="https://github.com/Spurenleser-Tracker/spurenleser/blob/main/web-app/README.md">Projektdokumentation ↗</a></p>
       
       <section><h2>1. Web-Client bauen</h2><p>Klonen genügt einmal. Führe für einen neuen Build den Compose-Befehl erneut im aktualisierten Verzeichnis spurenleser aus. Docker baut die App und startet nginx auf dem lokalen Port 18888. Die Demo auf GitHub Pages nutzt Beispieldaten.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/spurenleser.git

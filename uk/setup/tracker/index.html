@@ -17,15 +17,15 @@
     <nav class="languages" aria-label="Мова"><a href="../../../setup/tracker/" lang="en" hreflang="en" aria-label="English">EN</a><a href="../../../ru/setup/tracker/" lang="ru" hreflang="ru" aria-label="Русский">RU</a><a href="../../../uk/setup/tracker/" lang="uk" hreflang="uk" aria-label="Українська" aria-current="page">UK</a><a href="../../../de/setup/tracker/" lang="de" hreflang="de" aria-label="Deutsch">DE</a></nav>
   </div></header>
   <div class="wrap guide">
-    <nav aria-label="Інструкції з налаштування"><p class="eyebrow">Інструкції з налаштування</p><a href="../server/">1. Сервер і база даних</a><a href="../web/">2. Вебзастосунок і HTTPS</a><a href="../tracker/" aria-current="step">3. Налаштування трекера</a><a href="../android/">4. Застосунок Android</a><a href="../external-trackers/">5. Сторонні GPS-трекери</a></nav>
+    <nav aria-label="Інструкції з налаштування"><p class="eyebrow">Інструкції з налаштування</p><a href="../server/">1. Сервер і база даних</a><a href="../web/">2. Вебзастосунок і HTTPS</a><a href="../tracker/" aria-current="step">3. Налаштування трекера</a><a href="../android/">4. Застосунок Android</a><a href="../boards/">5. Підтримувані плати</a><a href="../external-trackers/">6. Сторонні GPS-трекери</a></nav>
     <main id="main" tabindex="-1">
       <h1>Налаштування трекера</h1>
       <p class="lead">Перед прошиванням перевірте маркування плати. Під’єднайте антени мобільного зв’язку й GNSS. Вставте SIM з інтернетом і SMS, заздалегідь вимкнувши PIN самої SIM.</p>
       <aside class="external-note">
         <strong>Експериментальна підтримка</strong>
         <p>Ця інструкція з прошивання підходить лише для плат Spurenleser. На сторонніх трекерах залиште прошивку виробника.</p>
-        <a href="../external-trackers/">Сторонні GPS-трекери →</a>
       </aside>
+      <p class="catalog-links"><a href="../boards/">Підтримувані плати →</a> · <a href="../external-trackers/">Сторонні GPS-трекери →</a></p>
       <p><a href="https://github.com/Spurenleser-Tracker/firmware/blob/main/docs/board-setup.md">Документація проєкту ↗</a></p>
       
       <section><h2>1. Виберіть плату</h2><p>Команди нижче призначені для чистої T-SIM7000G PCB 20200415 з пам’яттю 16 МіБ. Для T-Call A7670E V1.0 (4 МіБ) перейдіть до окремого розділу T-Call у документації нижче. Для чинного трекера спочатку створіть резервну копію пам’яті й дотримуйтеся процедури оновлення, щоб зберегти налаштування й телеметрію.</p></section><section><h2>2. Встановіть прошивку з вихідного коду</h2><p>Активуйте ESP-IDF 6.1.1 на комп’ютері. Вийміть microSD та під’єднайте USB-кабель для передавання даних. Замініть /dev/ttyUSB0 портом плати. Для налаштування через USB потрібна версія 0.13.6 або новіша. Перевірте версію, якщо використовуєте готовий образ.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/firmware.git

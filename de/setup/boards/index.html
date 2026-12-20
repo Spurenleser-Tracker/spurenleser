@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unterstützte Platinen | Spurenleser</title>
+  <meta name="description" content="Für Akkubetrieb eignet sich das T-SIM7000G, für LTE mit dauerhafter Stromversorgung das T-Call. Prüfe vor dem Flashen die Revision auf der Platine. Jedes Modell braucht seine eigene Firmware.">
+  <link rel="canonical" href="https://spurenleser-tracker.github.io/spurenleser/de/setup/boards/">
+  <link rel="alternate" hreflang="en" href="https://spurenleser-tracker.github.io/spurenleser/setup/boards/"><link rel="alternate" hreflang="ru" href="https://spurenleser-tracker.github.io/spurenleser/ru/setup/boards/"><link rel="alternate" hreflang="uk" href="https://spurenleser-tracker.github.io/spurenleser/uk/setup/boards/"><link rel="alternate" hreflang="de" href="https://spurenleser-tracker.github.io/spurenleser/de/setup/boards/"><link rel="alternate" hreflang="x-default" href="https://spurenleser-tracker.github.io/spurenleser/setup/boards/">
+  <link rel="icon" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="../../"><img src="../../../favicon.svg" width="32" height="32" alt="">Spurenleser</a>
+    <nav class="languages" aria-label="Sprache"><a href="../../../setup/boards/" lang="en" hreflang="en" aria-label="English">EN</a><a href="../../../ru/setup/boards/" lang="ru" hreflang="ru" aria-label="Русский">RU</a><a href="../../../uk/setup/boards/" lang="uk" hreflang="uk" aria-label="Українська">UK</a><a href="../../../de/setup/boards/" lang="de" hreflang="de" aria-label="Deutsch" aria-current="page">DE</a></nav>
+  </div></header>
+  <div class="wrap guide">
+    <nav aria-label="Einrichtungsanleitungen"><p class="eyebrow">Einrichtungsanleitungen</p><a href="../server/">1. Server und Datenbank</a><a href="../web/">2. Web-App und HTTPS</a><a href="../tracker/">3. Tracker einrichten</a><a href="../android/">4. Android-App</a><a href="../boards/" aria-current="step">5. Unterstützte Platinen</a><a href="../external-trackers/">6. GPS-Tracker von Drittanbietern</a></nav>
+    <main id="main" tabindex="-1">
+      <h1>Unterstützte Platinen</h1>
+      <p class="lead">Für Akkubetrieb eignet sich das T-SIM7000G, für LTE mit dauerhafter Stromversorgung das T-Call. Prüfe vor dem Flashen die Revision auf der Platine. Jedes Modell braucht seine eigene Firmware.</p>
+      <div class="board-catalog"><article>
+          <a class="board-photo" href="../../../assets/t-sim7000g.png">
+            <img src="../../../assets/t-sim7000g.png" alt="LILYGO T-SIM7000G" width="1000" height="1000">
+          </a>
+          <p class="eyebrow">LILYGO · PCB 20200415</p>
+          <h2>T-SIM7000G</h2>
+          <dl><div><dt>Flash-Speicher</dt><dd>16 MiB</dd></div><div><dt>Mobilfunk</dt><dd>LTE-M oder NB-IoT mit GSM als Rückfalloption. SMS erfordert GSM.</dd></div><div><dt>Stromversorgung</dt><dd>USB oder Akku. Der Tracker kann zwischen Messungen schlafen und den Akkustand melden.</dd></div><div><dt>Offline-Speicher</dt><dd>microSD oder interner Flash</dd></div><div><dt>Installation</dt><dd>Prüfe die Kennzeichnung 20200415. Verbinde die Platine per USB und öffne das Installationsprogramm in Chrome oder Edge am Computer.</dd></div></dl>
+          <a class="button secondary" href="../../install/">USB-Installer öffnen →</a>
+        </article><article>
+          <a class="board-photo" href="../../../assets/t-call-a7670e.png">
+            <img src="../../../assets/t-call-a7670e.png" alt="LILYGO T-Call A7670E" width="1000" height="1000">
+          </a>
+          <p class="eyebrow">LILYGO · V1.0 · H700</p>
+          <h2>T-Call A7670E</h2>
+          <dl><div><dt>Flash-Speicher</dt><dd>4 MiB</dd></div><div><dt>Mobilfunk</dt><dd>Das Modem wählt automatisch LTE oder GSM.</dd></div><div><dt>Stromversorgung</dt><dd>Nur externe Versorgung. Die Firmware läuft ohne Tiefschlaf und Akkumessung.</dd></div><div><dt>Offline-Speicher</dt><dd>Nur interner Flash</dd></div><div><dt>Installation</dt><dd>Erstelle mit ESP-IDF eine eigene Firmware für V1.0. V1.1 hat eine andere Pinbelegung. Der Browser-Installer unterstützt das T-Call nicht.</dd></div></dl>
+          <a class="button secondary" href="https://github.com/Spurenleser-Tracker/firmware/blob/main/docs/board-setup.md#t-call-a7670e-v10-h700-4-mib">Anleitung für T-Call →</a>
+        </article></div>
+      <p>Fotos © <a href="https://github.com/Xinyuan-LilyGO/LilyGo-Modem-Series/tree/main/images/product/png">Xinyuan-LilyGO</a>
+      · <a href="../../../assets/LILYGO-LICENSE.txt">MIT</a></p>
+      <p><a href="https://github.com/Spurenleser-Tracker/firmware/blob/main/docs/board-setup.md">Projektdokumentation ↗</a></p>
+      
+      
+      <a class="button primary" href="../external-trackers/">Weiter · GPS-Tracker von Drittanbietern →</a>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Supported boards | Spurenleser</title>
+  <meta name="description" content="For battery operation, choose the T-SIM7000G. For LTE with continuous external power, choose the T-Call. Check the PCB revision before flashing. Each board needs its own firmware.">
+  <link rel="canonical" href="https://spurenleser-tracker.github.io/spurenleser/setup/boards/">
+  <link rel="alternate" hreflang="en" href="https://spurenleser-tracker.github.io/spurenleser/setup/boards/"><link rel="alternate" hreflang="ru" href="https://spurenleser-tracker.github.io/spurenleser/ru/setup/boards/"><link rel="alternate" hreflang="uk" href="https://spurenleser-tracker.github.io/spurenleser/uk/setup/boards/"><link rel="alternate" hreflang="de" href="https://spurenleser-tracker.github.io/spurenleser/de/setup/boards/"><link rel="alternate" hreflang="x-default" href="https://spurenleser-tracker.github.io/spurenleser/setup/boards/">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="../../"><img src="../../favicon.svg" width="32" height="32" alt="">Spurenleser</a>
+    <nav class="languages" aria-label="Language"><a href="../../setup/boards/" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a><a href="../../ru/setup/boards/" lang="ru" hreflang="ru" aria-label="Русский">RU</a><a href="../../uk/setup/boards/" lang="uk" hreflang="uk" aria-label="Українська">UK</a><a href="../../de/setup/boards/" lang="de" hreflang="de" aria-label="Deutsch">DE</a></nav>
+  </div></header>
+  <div class="wrap guide">
+    <nav aria-label="Setup guides"><p class="eyebrow">Setup guides</p><a href="../server/">1. Server and database</a><a href="../web/">2. Web app and HTTPS</a><a href="../tracker/">3. Tracker setup</a><a href="../android/">4. Android app</a><a href="../boards/" aria-current="step">5. Supported boards</a><a href="../external-trackers/">6. Third-party GPS trackers</a></nav>
+    <main id="main" tabindex="-1">
+      <h1>Supported boards</h1>
+      <p class="lead">For battery operation, choose the T-SIM7000G. For LTE with continuous external power, choose the T-Call. Check the PCB revision before flashing. Each board needs its own firmware.</p>
+      <div class="board-catalog"><article>
+          <a class="board-photo" href="../../assets/t-sim7000g.png">
+            <img src="../../assets/t-sim7000g.png" alt="LILYGO T-SIM7000G" width="1000" height="1000">
+          </a>
+          <p class="eyebrow">LILYGO · PCB 20200415</p>
+          <h2>T-SIM7000G</h2>
+          <dl><div><dt>Flash memory</dt><dd>16 MiB</dd></div><div><dt>Mobile network</dt><dd>LTE-M or NB-IoT with GSM fallback. SMS requires GSM.</dd></div><div><dt>Power</dt><dd>USB or battery. The tracker can sleep between fixes and report battery level.</dd></div><div><dt>Offline log</dt><dd>microSD or internal flash</dd></div><div><dt>Installation</dt><dd>Check for the 20200415 marking. Connect via USB and open the installer in desktop Chrome or Edge.</dd></div></dl>
+          <a class="button secondary" href="../../install/">Open USB installer →</a>
+        </article><article>
+          <a class="board-photo" href="../../assets/t-call-a7670e.png">
+            <img src="../../assets/t-call-a7670e.png" alt="LILYGO T-Call A7670E" width="1000" height="1000">
+          </a>
+          <p class="eyebrow">LILYGO · V1.0 · H700</p>
+          <h2>T-Call A7670E</h2>
+          <dl><div><dt>Flash memory</dt><dd>4 MiB</dd></div><div><dt>Mobile network</dt><dd>The modem automatically selects LTE or GSM.</dd></div><div><dt>Power</dt><dd>External power only. The firmware runs continuously without battery monitoring.</dd></div><div><dt>Offline log</dt><dd>Internal flash only</dd></div><div><dt>Installation</dt><dd>Build separately with ESP-IDF for V1.0. V1.1 uses different pins. The browser installer is incompatible.</dd></div></dl>
+          <a class="button secondary" href="https://github.com/Spurenleser-Tracker/firmware/blob/main/docs/board-setup.md#t-call-a7670e-v10-h700-4-mib">T-Call build guide →</a>
+        </article></div>
+      <p>Photos © <a href="https://github.com/Xinyuan-LilyGO/LilyGo-Modem-Series/tree/main/images/product/png">Xinyuan-LilyGO</a>
+      · <a href="../../assets/LILYGO-LICENSE.txt">MIT</a></p>
+      <p><a href="https://github.com/Spurenleser-Tracker/firmware/blob/main/docs/board-setup.md">Project documentation ↗</a></p>
+      
+      
+      <a class="button primary" href="../external-trackers/">Next · Third-party GPS trackers →</a>
+    </main>
+  </div>
+</body>
+</html>

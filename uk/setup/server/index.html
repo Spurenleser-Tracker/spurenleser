@@ -17,15 +17,15 @@
     <nav class="languages" aria-label="Мова"><a href="../../../setup/server/" lang="en" hreflang="en" aria-label="English">EN</a><a href="../../../ru/setup/server/" lang="ru" hreflang="ru" aria-label="Русский">RU</a><a href="../../../uk/setup/server/" lang="uk" hreflang="uk" aria-label="Українська" aria-current="page">UK</a><a href="../../../de/setup/server/" lang="de" hreflang="de" aria-label="Deutsch">DE</a></nav>
   </div></header>
   <div class="wrap guide">
-    <nav aria-label="Інструкції з налаштування"><p class="eyebrow">Інструкції з налаштування</p><a href="../server/" aria-current="step">1. Сервер і база даних</a><a href="../web/">2. Вебзастосунок і HTTPS</a><a href="../tracker/">3. Налаштування трекера</a><a href="../android/">4. Застосунок Android</a><a href="../external-trackers/">5. Сторонні GPS-трекери</a></nav>
+    <nav aria-label="Інструкції з налаштування"><p class="eyebrow">Інструкції з налаштування</p><a href="../server/" aria-current="step">1. Сервер і база даних</a><a href="../web/">2. Вебзастосунок і HTTPS</a><a href="../tracker/">3. Налаштування трекера</a><a href="../android/">4. Застосунок Android</a><a href="../boards/">5. Підтримувані плати</a><a href="../external-trackers/">6. Сторонні GPS-трекери</a></nav>
     <main id="main" tabindex="-1">
       <h1>Сервер і база даних</h1>
       <p class="lead">Почніть на чистому сервері Linux з Git, Python 3, Docker Engine, Compose v2 і curl. Виконуйте команди в одному терміналі.</p>
       <aside class="external-note">
         <strong>Експериментальна підтримка</strong>
         <p>Стороннім трекерам потрібні окремі TCP-порти. Вмикайте потрібний протокол у приватній мережі. Пакети не зашифровано, а IMEI можна підмінити. HTTPS-проксі обслуговує застосунок і трекери Spurenleser.</p>
-        <a href="../external-trackers/">Сторонні GPS-трекери →</a>
       </aside>
+      <p class="catalog-links"><a href="../boards/">Підтримувані плати →</a> · <a href="../external-trackers/">Сторонні GPS-трекери →</a></p>
       <p><a href="https://github.com/Spurenleser-Tracker/backend/blob/main/docs/development.md">Документація проєкту ↗</a></p>
       
       <section><h2>1. Створіть облікові дані</h2><p>Лише для нової бази. Збережіть захищену резервну копію backend.env і mongo-keyfile. Для чинного сервера збережіть початкові файли й том бази та пропустіть ініціалізацію.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/backend.git

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Підтримувані плати | Spurenleser</title>
+  <meta name="description" content="Для роботи від акумулятора вибирайте T-SIM7000G. Якщо є постійне живлення й потрібна мережа LTE, підійде T-Call. Перед встановленням звірте ревізію на платі. Кожна модель має власну прошивку.">
+  <link rel="canonical" href="https://spurenleser-tracker.github.io/spurenleser/uk/setup/boards/">
+  <link rel="alternate" hreflang="en" href="https://spurenleser-tracker.github.io/spurenleser/setup/boards/"><link rel="alternate" hreflang="ru" href="https://spurenleser-tracker.github.io/spurenleser/ru/setup/boards/"><link rel="alternate" hreflang="uk" href="https://spurenleser-tracker.github.io/spurenleser/uk/setup/boards/"><link rel="alternate" hreflang="de" href="https://spurenleser-tracker.github.io/spurenleser/de/setup/boards/"><link rel="alternate" hreflang="x-default" href="https://spurenleser-tracker.github.io/spurenleser/setup/boards/">
+  <link rel="icon" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Перейти до вмісту</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="../../"><img src="../../../favicon.svg" width="32" height="32" alt="">Spurenleser</a>
+    <nav class="languages" aria-label="Мова"><a href="../../../setup/boards/" lang="en" hreflang="en" aria-label="English">EN</a><a href="../../../ru/setup/boards/" lang="ru" hreflang="ru" aria-label="Русский">RU</a><a href="../../../uk/setup/boards/" lang="uk" hreflang="uk" aria-label="Українська" aria-current="page">UK</a><a href="../../../de/setup/boards/" lang="de" hreflang="de" aria-label="Deutsch">DE</a></nav>
+  </div></header>
+  <div class="wrap guide">
+    <nav aria-label="Інструкції з налаштування"><p class="eyebrow">Інструкції з налаштування</p><a href="../server/">1. Сервер і база даних</a><a href="../web/">2. Вебзастосунок і HTTPS</a><a href="../tracker/">3. Налаштування трекера</a><a href="../android/">4. Застосунок Android</a><a href="../boards/" aria-current="step">5. Підтримувані плати</a><a href="../external-trackers/">6. Сторонні GPS-трекери</a></nav>
+    <main id="main" tabindex="-1">
+      <h1>Підтримувані плати</h1>
+      <p class="lead">Для роботи від акумулятора вибирайте T-SIM7000G. Якщо є постійне живлення й потрібна мережа LTE, підійде T-Call. Перед встановленням звірте ревізію на платі. Кожна модель має власну прошивку.</p>
+      <div class="board-catalog"><article>
+          <a class="board-photo" href="../../../assets/t-sim7000g.png">
+            <img src="../../../assets/t-sim7000g.png" alt="LILYGO T-SIM7000G" width="1000" height="1000">
+          </a>
+          <p class="eyebrow">LILYGO · PCB 20200415</p>
+          <h2>T-SIM7000G</h2>
+          <dl><div><dt>Флешпам’ять</dt><dd>16 МіБ</dd></div><div><dt>Мобільна мережа</dt><dd>LTE-M або NB-IoT з переходом на GSM. Для SMS потрібен GSM.</dd></div><div><dt>Живлення</dt><dd>USB або акумулятор. Трекер може засинати між вимірами й передавати рівень заряду.</dd></div><div><dt>Журнал без зв’язку</dt><dd>microSD або внутрішня пам’ять</dd></div><div><dt>Встановлення</dt><dd>Знайдіть маркування 20200415. Підключіть плату через USB і відкрийте інсталятор у Chrome або Edge на комп’ютері.</dd></div></dl>
+          <a class="button secondary" href="../../install/">Відкрити USB-інсталятор →</a>
+        </article><article>
+          <a class="board-photo" href="../../../assets/t-call-a7670e.png">
+            <img src="../../../assets/t-call-a7670e.png" alt="LILYGO T-Call A7670E" width="1000" height="1000">
+          </a>
+          <p class="eyebrow">LILYGO · V1.0 · H700</p>
+          <h2>T-Call A7670E</h2>
+          <dl><div><dt>Флешпам’ять</dt><dd>4 МіБ</dd></div><div><dt>Мобільна мережа</dt><dd>Модем автоматично вибирає LTE або GSM.</dd></div><div><dt>Живлення</dt><dd>Лише зовнішнє живлення. Прошивка працює без глибокого сну й контролю заряду.</dd></div><div><dt>Журнал без зв’язку</dt><dd>Лише внутрішня пам’ять</dd></div><div><dt>Встановлення</dt><dd>Зберіть прошивку для V1.0 в ESP-IDF. У V1.1 інше призначення контактів. Браузерний інсталятор для T-Call не підходить.</dd></div></dl>
+          <a class="button secondary" href="https://github.com/Spurenleser-Tracker/firmware/blob/main/docs/board-setup.md#t-call-a7670e-v10-h700-4-mib">Інструкція для T-Call →</a>
+        </article></div>
+      <p>Фото © <a href="https://github.com/Xinyuan-LilyGO/LilyGo-Modem-Series/tree/main/images/product/png">Xinyuan-LilyGO</a>
+      · <a href="../../../assets/LILYGO-LICENSE.txt">MIT</a></p>
+      <p><a href="https://github.com/Spurenleser-Tracker/firmware/blob/main/docs/board-setup.md">Документація проєкту ↗</a></p>
+      
+      
+      <a class="button primary" href="../external-trackers/">Далі · Сторонні GPS-трекери →</a>
+    </main>
+  </div>
+</body>
+</html>

@@ -17,15 +17,15 @@
     <nav class="languages" aria-label="Language"><a href="../../setup/server/" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a><a href="../../ru/setup/server/" lang="ru" hreflang="ru" aria-label="Русский">RU</a><a href="../../uk/setup/server/" lang="uk" hreflang="uk" aria-label="Українська">UK</a><a href="../../de/setup/server/" lang="de" hreflang="de" aria-label="Deutsch">DE</a></nav>
   </div></header>
   <div class="wrap guide">
-    <nav aria-label="Setup guides"><p class="eyebrow">Setup guides</p><a href="../server/" aria-current="step">1. Server and database</a><a href="../web/">2. Web app and HTTPS</a><a href="../tracker/">3. Tracker setup</a><a href="../android/">4. Android app</a><a href="../external-trackers/">5. Third-party GPS trackers</a></nav>
+    <nav aria-label="Setup guides"><p class="eyebrow">Setup guides</p><a href="../server/" aria-current="step">1. Server and database</a><a href="../web/">2. Web app and HTTPS</a><a href="../tracker/">3. Tracker setup</a><a href="../android/">4. Android app</a><a href="../boards/">5. Supported boards</a><a href="../external-trackers/">6. Third-party GPS trackers</a></nav>
     <main id="main" tabindex="-1">
       <h1>Server and database</h1>
       <p class="lead">Start here on a fresh Linux host with Git, Python 3, Docker Engine, Compose v2 and curl. Run the commands in one shell.</p>
       <aside class="external-note">
         <strong>Experimental support</strong>
         <p>Third-party trackers need separate TCP listeners. Enable the protocol on a private network. These packets are unencrypted and an IMEI can be spoofed. The HTTPS proxy only serves the app and native trackers.</p>
-        <a href="../external-trackers/">Third-party GPS trackers →</a>
       </aside>
+      <p class="catalog-links"><a href="../boards/">Supported boards →</a> · <a href="../external-trackers/">Third-party GPS trackers →</a></p>
       <p><a href="https://github.com/Spurenleser-Tracker/backend/blob/main/docs/development.md">Project documentation ↗</a></p>
       
       <section><h2>1. Create credentials</h2><p>For a new database only. Back up backend.env and mongo-keyfile privately. For an existing installation, keep the original files and database volume and skip initialization.</p><pre tabindex="0"><code>git clone https://github.com/Spurenleser-Tracker/backend.git
