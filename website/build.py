@@ -16,6 +16,11 @@ GITHUB = "https://github.com/Spurenleser-Tracker/"
 BRANCH = "main"
 LANGUAGES = {"en": "English", "ru": "Русский", "uk": "Українська", "de": "Deutsch"}
 SECTIONS = ("features", "tracker", "screenshots", "system", "hardware", "limits", "start", "docs")
+BOARDS = (
+    ("T-SIM7000G", "PCB 20200415", "t-sim7000g.png"),
+    ("T-Call A7670E", "V1.0 · H700", "t-call-a7670e.png"),
+)
+BOARD_ASSETS = [photo for _, _, photo in BOARDS] + ["LILYGO-LICENSE.txt"]
 SHOTS = ("map-portrait", "history-portrait", "stops", "profiles", "devices-portrait",
          "history-landscape", "web-map", "web-history")
 
@@ -187,7 +192,8 @@ def render(lang, t, installer):
       </section>
       <section class="wrap hardware" id="hardware" aria-labelledby="hardware-title">
         <div class="hardware-inner"><h2 id="hardware-title">{escape(t["hardware"]["title"])}</h2>
-        <p>{escape(t["hardware"]["body"])}</p></div>
+        <p>{escape(t["hardware"]["body"])}</p>
+        <a href="setup/boards/">{escape(guides.GUIDES["boards"][0][list(LANGUAGES).index(lang)])} →</a></div>
         <div class="cadence">
           {cadence_table(t["hardware"])}
           <p>{escape(t["hardware"]["note"])}</p>
@@ -274,7 +280,7 @@ def render_installer(lang, ui, t):
     <p class="eyebrow">LILYGO T-SIM7000G · 20200415</p>
     <h1>{escape(t["title"])}</h1>
     <p class="lead">{escape(t["description"])}</p>
-    <p><a href="{SITE}{guide_path(lang, 'external-trackers')}">{escape(guides.GUIDES["external-trackers"][0][list(LANGUAGES).index(lang)])} ↗</a></p>
+    <p>{catalog_links(list(LANGUAGES).index(lang), SITE + lang_path(lang) + "setup/")}</p>
     <p>{escape(t["connect"])}</p>
     <fieldset id="install-options" disabled autocomplete="off">
       <legend>{escape(t["mode"])}</legend>
@@ -330,13 +336,41 @@ def model_catalog(index):
       <ul class="model-catalog" aria-labelledby="models">{"".join(groups)}</ul>'''
 
 
+def catalog_links(index, prefix):
+    return " · ".join(
+        f'<a href="{prefix}{slug}/">{escape(guides.GUIDES[slug][0][index])} →</a>'
+        for slug in ("boards", "external-trackers")
+    )
+
+
+def board_catalog(index, prefix, docs):
+    links = ("../../install/", f"{GITHUB}{docs}#t-call-a7670e-v10-h700-4-mib")
+    cards = []
+    for column, (model, revision, photo) in enumerate(BOARDS):
+        specs = "".join(
+            f"<div><dt>{escape(label[index])}</dt><dd>{escape(values[column][index])}</dd></div>"
+            for label, *values in guides.BOARD_SPECS
+        )
+        cards.append(f'''<article>
+          <a class="board-photo" href="{prefix}assets/{photo}">
+            <img src="{prefix}assets/{photo}" alt="LILYGO {model}" width="1000" height="1000">
+          </a>
+          <p class="eyebrow">LILYGO · {revision}</p>
+          <h2>{model}</h2>
+          <dl>{specs}</dl>
+          <a class="button secondary" href="{links[column]}">{guides.BOARD_ACTIONS[column][index]} →</a>
+        </article>''')
+    return f'''<div class="board-catalog">{"".join(cards)}</div>
+      <p>{guides.BOARD_PHOTOS[index]} © <a href="https://github.com/Xinyuan-LilyGO/LilyGo-Modem-Series/tree/main/images/product/png">Xinyuan-LilyGO</a>
+      · <a href="{prefix}assets/LILYGO-LICENSE.txt">MIT</a></p>'''
+
+
 def external_note(index, text, prefix):
-    label = guides.GUIDES["external-trackers"][0][index]
     return f'''<aside class="external-note">
         <strong>{escape(guides.EXPERIMENTAL[index])}</strong>
         <p>{escape(text)}</p>
-        <a href="{prefix}external-trackers/">{escape(label)} →</a>
-      </aside>'''
+      </aside>
+      <p class="catalog-links">{catalog_links(index, prefix)}</p>'''
 
 
 def render_guide(lang, ui, slug):
@@ -354,6 +388,12 @@ def render_guide(lang, ui, slug):
     for number, (key, (label, *_)) in enumerate(guides.GUIDES.items(), 1):
         active = ' aria-current="step"' if key == slug else ""
         navigation.append(f'<a href="../{key}/"{active}>{number}. {escape(label[index])}</a>')
+    if slug == "boards":
+        intro = board_catalog(index, prefix, docs)
+    elif slug == "external-trackers":
+        intro = model_catalog(index)
+    else:
+        intro = external_note(index, guides.RELATED[slug][index], "../")
     sections = []
     for number, (heading, text, code) in enumerate(steps, 1):
         snippet = f'<pre tabindex="0"><code>{escape(code)}</code></pre>' if code else ""
@@ -387,7 +427,7 @@ def render_guide(lang, ui, slug):
     <main id="main" tabindex="-1">
       <h1>{escape(title[index])}</h1>
       <p class="lead">{escape(summary[index])}</p>
-      {external_note(index, guides.RELATED[slug][index], "../") if slug in guides.RELATED else model_catalog(index)}
+      {intro}
       <p><a href="{GITHUB}{docs}">{guides.SOURCE[index]} ↗</a></p>
       {f'<h2 id="setup">{guides.SETUP_LINK[index]}</h2>' if slug == "external-trackers" else ""}
       {"".join(sections)}
@@ -411,6 +451,8 @@ def main():
         pages[lang_path(lang)] = render(lang, content[lang], installer[lang])
         pages[installer_path(lang)] = render_installer(lang, content[lang]["ui"], installer[lang])
     (PUBLIC / "assets").mkdir(parents=True, exist_ok=True)
+    for asset in BOARD_ASSETS:
+        shutil.copyfile(ROOT / "assets" / asset, PUBLIC / "assets" / asset)
     for key in SHOTS:
         image = f"assets/{key}.png"
         shutil.copyfile(ROOT / image, PUBLIC / image)

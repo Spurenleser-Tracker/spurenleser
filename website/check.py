@@ -7,7 +7,7 @@ from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 
 from guides import GUIDES, MODELS, UNTESTED
-from build import guide_path, LANGUAGES, PUBLIC, SECTIONS, SHOTS, SITE, installer_path, lang_path
+from build import BOARD_ASSETS, guide_path, LANGUAGES, PUBLIC, SECTIONS, SHOTS, SITE, installer_path, lang_path
 
 
 class Page(HTMLParser):
@@ -59,11 +59,22 @@ def verify_page(lang, path, *, installer=False, guide=None):
     check(len(set(ids)) == len(ids), f"{path}: duplicate ids")
     if guide:
         if guide == "external-trackers":
+            current = next(i for i, (_, attrs) in enumerate(page.tags) if attrs.get("aria-current") == "step")
+            check(page.tags[current - 1][1].get("href") == "../boards/",
+                  f"{path}: expected boards immediately before external trackers in sidebar")
             models = [a["data-model"] for a in page.find("a") if "data-model" in a]
             check(len(set(models)) == len(MODELS) and sorted(models) == sorted(m[1] for m in MODELS),
                   f"{path}: missing or duplicate tracker model")
             check(UNTESTED[list(LANGUAGES).index(lang)] in path.read_text(encoding="utf-8"),
                   f"{path}: missing hardware test status")
+        if guide == "boards":
+            images = [a for a in page.find("img") if "/assets/" in a["src"]]
+            check([a["src"].split("/")[-1] for a in images] == ["t-sim7000g.png", "t-call-a7670e.png"]
+                  and all(a.get("alt") for a in images), f"{path}: missing board photos")
+            actions = [a["href"] for a in page.find("a") if a.get("class") == "button secondary"]
+            check(len(actions) == 2 and actions[0] == "../../install/"
+                  and actions[1].endswith("board-setup.md#t-call-a7670e-v10-h700-4-mib"),
+                  f"{path}: wrong board installation links")
         steps = GUIDES[guide][3]
         sections = path.read_text(encoding="utf-8").split("<section>")[1:]
         index = list(LANGUAGES).index(lang)
@@ -131,6 +142,7 @@ def main():
     paths.update(guide_path(lang, slug) for lang in LANGUAGES for slug in GUIDES)
     expected.update(f"{path}index.html" for path in paths)
     expected.update(f"assets/{key}.png" for key in SHOTS)
+    expected.update(f"assets/{name}" for name in BOARD_ASSETS)
     demo = PUBLIC.parent / "demo"
     expected.update(f"demo/{path.relative_to(demo).as_posix()}" for path in demo.rglob("*") if path.is_file())
     check("demo/index.html" in expected, "Missing web demo build")

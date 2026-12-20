@@ -164,6 +164,15 @@ adb -s SERIAL install -r "APK_PATH"
               "Ersetze vor der Anmeldung den Standardserver durch deine HTTPS-Adresse, zum Beispiel https://tracker.example.org, ohne /v1. Nutze dasselbe Konto wie im Web. Der verknüpfte Tracker sollte automatisch erscheinen. Falls nicht, prüfe zuerst Domain und Konto."), ""),
         ],
     ),
+    "boards": (
+        ("Supported boards", "Поддерживаемые платы", "Підтримувані плати", "Unterstützte Platinen"),
+        ("For battery operation, choose the T-SIM7000G. For LTE with continuous external power, choose the T-Call. Check the PCB revision before flashing. Each board needs its own firmware.",
+         "Для работы от аккумулятора выбирайте T-SIM7000G. Если есть постоянное питание и нужна сеть LTE, подойдёт T-Call. Перед установкой сверьте ревизию на плате. У каждой модели своя прошивка.",
+         "Для роботи від акумулятора вибирайте T-SIM7000G. Якщо є постійне живлення й потрібна мережа LTE, підійде T-Call. Перед встановленням звірте ревізію на платі. Кожна модель має власну прошивку.",
+         "Für Akkubetrieb eignet sich das T-SIM7000G, für LTE mit dauerhafter Stromversorgung das T-Call. Prüfe vor dem Flashen die Revision auf der Platine. Jedes Modell braucht seine eigene Firmware."),
+        "firmware/blob/main/docs/board-setup.md",
+        [],
+    ),
     "external-trackers": (
         ("Third-party GPS trackers", "Сторонние GPS-трекеры", "Сторонні GPS-трекери", "GPS-Tracker von Drittanbietern"),
         ("Support is experimental. We expect these models to work based on their protocols. We tested the server with simulated packets. We have yet to verify any of these models on physical hardware.",
@@ -286,3 +295,45 @@ RELATED = {
         "У збірках із майстром відкрийте «Пристрої» та натисніть «+». Для Spurenleser виберіть Bluetooth або SMS, для стороннього трекера виберіть модель. Якщо дозволи на SMS недоступні, надішліть повідомлення самі й введіть відповідь.",
         "Öffne in Versionen mit Einrichtungsassistent Geräte und tippe auf +. Wähle für Spurenleser Bluetooth oder SMS oder wähle ein Drittanbieter-Modell. Falls SMS-Berechtigungen fehlen, sende die Nachricht selbst und gib die Antwort ein."),
 }
+
+BOARD_SPECS = (
+    (("Flash memory", "Флеш-память", "Флешпам’ять", "Flash-Speicher"),
+     ("16 MiB", "16 МиБ", "16 МіБ", "16 MiB"),
+     ("4 MiB", "4 МиБ", "4 МіБ", "4 MiB")),
+    (("Mobile network", "Мобильная сеть", "Мобільна мережа", "Mobilfunk"),
+     ("LTE-M or NB-IoT with GSM fallback. SMS requires GSM.",
+      "LTE-M или NB-IoT с переходом на GSM. Для SMS нужен GSM.",
+      "LTE-M або NB-IoT з переходом на GSM. Для SMS потрібен GSM.",
+      "LTE-M oder NB-IoT mit GSM als Rückfalloption. SMS erfordert GSM."),
+     ("The modem automatically selects LTE or GSM.",
+      "Модем автоматически выбирает LTE или GSM.",
+      "Модем автоматично вибирає LTE або GSM.",
+      "Das Modem wählt automatisch LTE oder GSM.")),
+    (("Power", "Питание", "Живлення", "Stromversorgung"),
+     ("USB or battery. The tracker can sleep between fixes and report battery level.",
+      "USB или аккумулятор. Трекер может засыпать между замерами и передавать уровень заряда.",
+      "USB або акумулятор. Трекер може засинати між вимірами й передавати рівень заряду.",
+      "USB oder Akku. Der Tracker kann zwischen Messungen schlafen und den Akkustand melden."),
+     ("External power only. The firmware runs continuously without battery monitoring.",
+      "Только внешнее питание. Прошивка работает без глубокого сна и контроля заряда.",
+      "Лише зовнішнє живлення. Прошивка працює без глибокого сну й контролю заряду.",
+      "Nur externe Versorgung. Die Firmware läuft ohne Tiefschlaf und Akkumessung.")),
+    (("Offline log", "Журнал без связи", "Журнал без зв’язку", "Offline-Speicher"),
+     ("microSD or internal flash", "microSD или внутренняя память", "microSD або внутрішня пам’ять", "microSD oder interner Flash"),
+     ("Internal flash only", "Только внутренняя память", "Лише внутрішня пам’ять", "Nur interner Flash")),
+    (("Installation", "Установка", "Встановлення", "Installation"),
+     ("Check for the 20200415 marking. Connect via USB and open the installer in desktop Chrome or Edge.",
+      "Найдите маркировку 20200415. Подключите плату по USB и откройте установщик в Chrome или Edge на компьютере.",
+      "Знайдіть маркування 20200415. Підключіть плату через USB і відкрийте інсталятор у Chrome або Edge на комп’ютері.",
+      "Prüfe die Kennzeichnung 20200415. Verbinde die Platine per USB und öffne das Installationsprogramm in Chrome oder Edge am Computer."),
+     ("Build separately with ESP-IDF for V1.0. V1.1 uses different pins. The browser installer is incompatible.",
+      "Соберите прошивку для V1.0 в ESP-IDF. У V1.1 другая распиновка. Браузерный установщик для T-Call не подходит.",
+      "Зберіть прошивку для V1.0 в ESP-IDF. У V1.1 інше призначення контактів. Браузерний інсталятор для T-Call не підходить.",
+      "Erstelle mit ESP-IDF eine eigene Firmware für V1.0. V1.1 hat eine andere Pinbelegung. Der Browser-Installer unterstützt das T-Call nicht.")),
+)
+
+BOARD_ACTIONS = (
+    ("Open USB installer", "Открыть USB-установщик", "Відкрити USB-інсталятор", "USB-Installer öffnen"),
+    ("T-Call build guide", "Инструкция для T-Call", "Інструкція для T-Call", "Anleitung für T-Call"),
+)
+BOARD_PHOTOS = ("Photos", "Фото", "Фото", "Fotos")
