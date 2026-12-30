@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f8f4">
   <title>Прошивка через USB | Spurenleser</title>
-  <meta name="description" content="Установите последнюю прошивку Spurenleser для LILYGO T-SIM7000G с 16 МБ флеш-памяти.">
+  <meta name="description" content="Сверьте маркировку на плате. Установщик загрузит прошивку для T-SIM7000G или T-Call A7670E V1.0. Версия T-Call V1.1 не поддерживается.">
   <link rel="canonical" href="https://spurenleser-tracker.github.io/spurenleser/ru/install/">
   <link rel="alternate" hreflang="en" href="https://spurenleser-tracker.github.io/spurenleser/install/"><link rel="alternate" hreflang="ru" href="https://spurenleser-tracker.github.io/spurenleser/ru/install/"><link rel="alternate" hreflang="uk" href="https://spurenleser-tracker.github.io/spurenleser/uk/install/"><link rel="alternate" hreflang="de" href="https://spurenleser-tracker.github.io/spurenleser/de/install/"><link rel="alternate" hreflang="x-default" href="https://spurenleser-tracker.github.io/spurenleser/install/">
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
@@ -21,24 +21,29 @@
     </div>
   </header>
   <main class="wrap block installer" id="main" tabindex="-1">
-    <p class="eyebrow">LILYGO T-SIM7000G · 20200415</p>
+    <p class="eyebrow">LILYGO · ESP32</p>
     <h1>Прошивка через USB</h1>
-    <p class="lead">Установите последнюю прошивку Spurenleser для LILYGO T-SIM7000G с 16 МБ флеш-памяти.</p>
+    <p class="lead">Сверьте маркировку на плате. Установщик загрузит прошивку для T-SIM7000G или T-Call A7670E V1.0. Версия T-Call V1.1 не поддерживается.</p>
     <p><a href="https://spurenleser-tracker.github.io/spurenleser/ru/setup/boards/">Поддерживаемые платы →</a> · <a href="https://spurenleser-tracker.github.io/spurenleser/ru/setup/external-trackers/">Сторонние GPS-трекеры →</a></p>
-    <p>Откройте страницу в Chrome или Edge на компьютере. Извлеките карту microSD и закройте монитор последовательного порта. Подключите трекер USB-кабелем с передачей данных.</p>
+    <p>Откройте страницу в Chrome или Edge на компьютере. Если у вас T-SIM7000G, извлеките карту microSD. Закройте монитор последовательного порта и подключите трекер USB-кабелем с передачей данных.</p>
     <fieldset id="install-options" disabled autocomplete="off">
-      <legend>Выберите режим установки</legend>
+      <legend>Плата и режим установки</legend>
+      <select id="board" name="board" required aria-label="Выберите плату">
+        <option value="">Выберите плату</option>
+        <option value="tsim">T-SIM7000G · PCB 20200415 · 16 MiB</option>
+        <option value="tcall">T-Call A7670E · V1.0 H700 · 4 MiB</option>
+      </select>
       <label class="install-option">
         <input type="radio" name="mode" value="update">
-        <span><strong>Обновление трекера Spurenleser</strong><span>Установщик проверит таблицу разделов tracker_ota_v1, запишет прошивку и сбросит выбор загрузочного раздела OTA. Данные авторизации, настройки и журнал телеметрии сохранятся.</span></span>
+        <span><strong>Обновление трекера Spurenleser</strong><span>Установщик проверит таблицу разделов, запишет прошивку и сбросит выбор загрузочного раздела OTA. Данные авторизации, настройки и журнал телеметрии сохранятся.</span></span>
       </label>
       <label class="install-option">
         <input type="radio" name="mode" value="install">
-        <span><strong>Первая установка на новую плату</strong><span>Записывает загрузчик, таблицу разделов и прошивку. Только для новой платы. Прошивка 0.12.0 и новее сама создаёт ключи. После установки настройте владельца и сеть по SMS или в Android, затем привяжите трекер к аккаунту.</span></span>
+        <span><strong>Первая установка на новую плату</strong><span>Установщик запишет загрузчик, таблицу разделов и прошивку. Подойдёт новая плата с пустой или совместимой таблицей разделов. Затем настройте владельца и сеть по SMS или в Android и привяжите трекер к аккаунту.</span></span>
       </label>
-      <label class="install-confirm"><input type="checkbox" id="board-confirmed"> Я проверил маркировку LILYGO T-SIM7000G и дату 20200415 на плате и выбрал подходящий режим.</label>
+      <label class="install-confirm"><input type="checkbox" id="board-confirmed"> Я сверил модель и ревизию платы и проверил режим установки.</label>
     </fieldset>
-    <p id="install-status" role="status" data-messages="{&quot;loading&quot;: &quot;Загружается установщик…&quot;, &quot;choose&quot;: &quot;Выберите режим, чтобы загрузить последнюю прошивку.&quot;, &quot;download&quot;: &quot;Загрузка и проверка файлов прошивки…&quot;, &quot;ready&quot;: &quot;Файлы проверены. Подтвердите модель платы и выберите её USB-порт.&quot;, &quot;browser&quot;: &quot;Web Serial недоступен. Откройте страницу по HTTPS в Chrome или Edge на компьютере.&quot;, &quot;library&quot;: &quot;Не удалось загрузить установщик. Обновите страницу и повторите попытку.&quot;, &quot;unavailable&quot;: &quot;Не удалось загрузить или проверить прошивку. Обновите страницу или попробуйте позже.&quot;, &quot;port&quot;: &quot;Выберите последовательный USB-порт трекера.&quot;, &quot;connect&quot;: &quot;Подключение и проверка флеш-памяти…&quot;, &quot;chip&quot;: &quot;Запись остановлена. Для этого режима нужен ESP32 с 16 МБ флеш-памяти.&quot;, &quot;layout&quot;: &quot;Запись остановлена. Таблица разделов платы не соответствует tracker_ota_v1.&quot;, &quot;write&quot;: &quot;Идёт запись прошивки. Не отключайте USB-кабель.&quot;, &quot;done&quot;: &quot;Прошивка записана. Устройство перезагружено.&quot;, &quot;failed&quot;: &quot;Прошивка не завершена. Проверьте USB-кабель и закройте монитор последовательного порта перед повторной попыткой.&quot;}">Загружается установщик…</p>
+    <p id="install-status" role="status" data-messages="{&quot;loading&quot;: &quot;Загружается установщик…&quot;, &quot;choose&quot;: &quot;Выберите плату и режим для загрузки прошивки.&quot;, &quot;download&quot;: &quot;Загрузка и проверка файлов прошивки…&quot;, &quot;ready&quot;: &quot;Файлы проверены. Подтвердите модель платы и выберите её USB-порт.&quot;, &quot;browser&quot;: &quot;Web Serial недоступен. Откройте страницу по HTTPS в Chrome или Edge на компьютере.&quot;, &quot;library&quot;: &quot;Не удалось загрузить установщик. Обновите страницу и повторите попытку.&quot;, &quot;unavailable&quot;: &quot;Не удалось загрузить или проверить прошивку. Обновите страницу или попробуйте позже.&quot;, &quot;port&quot;: &quot;Выберите последовательный USB-порт трекера.&quot;, &quot;connect&quot;: &quot;Подключение и проверка флеш-памяти…&quot;, &quot;chip&quot;: &quot;Чип или объём памяти не соответствует выбранной плате. Запись не началась.&quot;, &quot;layout&quot;: &quot;Разметка памяти не подходит. Запись не началась. См. инструкцию по настройке платы.&quot;, &quot;write&quot;: &quot;Идёт запись прошивки. Не отключайте USB-кабель.&quot;, &quot;done&quot;: &quot;Прошивка записана. Устройство перезагружено.&quot;, &quot;failed&quot;: &quot;Прошивка не завершена. Проверьте USB-кабель и закройте монитор последовательного порта перед повторной попыткой.&quot;}">Загружается установщик…</p>
     <p id="firmware-release" hidden>
       Прошивка <strong id="firmware-version"></strong> · <a id="firmware-source">Коммит с исходным кодом</a>
     </p>

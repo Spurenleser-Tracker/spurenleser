@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f8f4">
   <title>USB firmware installer | Spurenleser</title>
-  <meta name="description" content="Install the latest Spurenleser firmware for the LILYGO T-SIM7000G with 16 MB of flash.">
+  <meta name="description" content="Check the marking on your board. The installer loads the matching firmware for T-SIM7000G or T-Call A7670E V1.0. T-Call V1.1 is unsupported.">
   <link rel="canonical" href="https://spurenleser-tracker.github.io/spurenleser/install/">
   <link rel="alternate" hreflang="en" href="https://spurenleser-tracker.github.io/spurenleser/install/"><link rel="alternate" hreflang="ru" href="https://spurenleser-tracker.github.io/spurenleser/ru/install/"><link rel="alternate" hreflang="uk" href="https://spurenleser-tracker.github.io/spurenleser/uk/install/"><link rel="alternate" hreflang="de" href="https://spurenleser-tracker.github.io/spurenleser/de/install/"><link rel="alternate" hreflang="x-default" href="https://spurenleser-tracker.github.io/spurenleser/install/">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -21,24 +21,29 @@
     </div>
   </header>
   <main class="wrap block installer" id="main" tabindex="-1">
-    <p class="eyebrow">LILYGO T-SIM7000G · 20200415</p>
+    <p class="eyebrow">LILYGO · ESP32</p>
     <h1>USB firmware installer</h1>
-    <p class="lead">Install the latest Spurenleser firmware for the LILYGO T-SIM7000G with 16 MB of flash.</p>
+    <p class="lead">Check the marking on your board. The installer loads the matching firmware for T-SIM7000G or T-Call A7670E V1.0. T-Call V1.1 is unsupported.</p>
     <p><a href="https://spurenleser-tracker.github.io/spurenleser/setup/boards/">Supported boards →</a> · <a href="https://spurenleser-tracker.github.io/spurenleser/setup/external-trackers/">Third-party GPS trackers →</a></p>
-    <p>Open this page in desktop Chrome or Edge. Remove the microSD card and close any serial monitor. Connect the tracker with a USB data cable.</p>
+    <p>Open this page in desktop Chrome or Edge. Remove the microSD card from the T-SIM7000G. Close any serial monitor and connect the tracker with a USB data cable.</p>
     <fieldset id="install-options" disabled autocomplete="off">
-      <legend>Choose an installation mode</legend>
+      <legend>Board and installation mode</legend>
+      <select id="board" name="board" required aria-label="Select a board">
+        <option value="">Select a board</option>
+        <option value="tsim">T-SIM7000G · PCB 20200415 · 16 MiB</option>
+        <option value="tcall">T-Call A7670E · V1.0 H700 · 4 MiB</option>
+      </select>
       <label class="install-option">
         <input type="radio" name="mode" value="update">
-        <span><strong>Update an existing Spurenleser tracker</strong><span>The installer checks the tracker_ota_v1 partition table, writes the firmware and resets the OTA boot selection. It leaves credentials, settings and the telemetry journal in place.</span></span>
+        <span><strong>Update an existing Spurenleser tracker</strong><span>The installer checks the partition table, writes the application and resets the OTA boot selection. Credentials, settings and telemetry stay in place.</span></span>
       </label>
       <label class="install-option">
         <input type="radio" name="mode" value="install">
-        <span><strong>First installation on a new board</strong><span>This writes a bootloader, partition table and firmware. Use only on a new board. Firmware 0.12.0 and later generates device keys automatically. After flashing, set the owner and network by SMS or in Android, then link the tracker to your account.</span></span>
+        <span><strong>First installation on a new board</strong><span>Writes the bootloader, partition table and firmware. A new board needs a blank or compatible partition table. After installation, set the owner and network by SMS or in Android, then link the tracker to your account.</span></span>
       </label>
-      <label class="install-confirm"><input type="checkbox" id="board-confirmed"> I checked that the board is a LILYGO T-SIM7000G marked 20200415 and selected the correct mode.</label>
+      <label class="install-confirm"><input type="checkbox" id="board-confirmed"> I checked the board model, revision and installation mode.</label>
     </fieldset>
-    <p id="install-status" role="status" data-messages="{&quot;loading&quot;: &quot;Loading the USB installer…&quot;, &quot;choose&quot;: &quot;Choose a mode to load the latest firmware.&quot;, &quot;download&quot;: &quot;Downloading and verifying firmware files…&quot;, &quot;ready&quot;: &quot;Firmware verified. Confirm the board and choose its USB port.&quot;, &quot;browser&quot;: &quot;Web Serial is unavailable. Open the HTTPS installer in desktop Chrome or Edge.&quot;, &quot;library&quot;: &quot;The serial flasher could not load. Reload the page to retry.&quot;, &quot;unavailable&quot;: &quot;This firmware could not be downloaded or verified. Reload the page or try again later.&quot;, &quot;port&quot;: &quot;Choose the USB serial port for the tracker.&quot;, &quot;connect&quot;: &quot;Connecting and checking the flash chip…&quot;, &quot;chip&quot;: &quot;Flashing stopped. This mode requires an ESP32 with 16 MB of flash.&quot;, &quot;layout&quot;: &quot;Flashing stopped. The installed partition table does not match tracker_ota_v1.&quot;, &quot;write&quot;: &quot;Writing firmware. Keep the USB cable connected.&quot;, &quot;done&quot;: &quot;Firmware written and the device reset.&quot;, &quot;failed&quot;: &quot;Flashing did not finish. Check the USB cable and close any serial monitor before trying again.&quot;}">Loading the USB installer…</p>
+    <p id="install-status" role="status" data-messages="{&quot;loading&quot;: &quot;Loading the USB installer…&quot;, &quot;choose&quot;: &quot;Select the board and mode to load the firmware.&quot;, &quot;download&quot;: &quot;Downloading and verifying firmware files…&quot;, &quot;ready&quot;: &quot;Firmware verified. Confirm the board and choose its USB port.&quot;, &quot;browser&quot;: &quot;Web Serial is unavailable. Open the HTTPS installer in desktop Chrome or Edge.&quot;, &quot;library&quot;: &quot;The serial flasher could not load. Reload the page to retry.&quot;, &quot;unavailable&quot;: &quot;This firmware could not be downloaded or verified. Reload the page or try again later.&quot;, &quot;port&quot;: &quot;Choose the USB serial port for the tracker.&quot;, &quot;connect&quot;: &quot;Connecting and checking the flash chip…&quot;, &quot;chip&quot;: &quot;The chip or flash size does not match the selected board. Nothing was written.&quot;, &quot;layout&quot;: &quot;The partition table is incompatible. Nothing was written. See the board setup guide.&quot;, &quot;write&quot;: &quot;Writing firmware. Keep the USB cable connected.&quot;, &quot;done&quot;: &quot;Firmware written and the device reset.&quot;, &quot;failed&quot;: &quot;Flashing did not finish. Check the USB cable and close any serial monitor before trying again.&quot;}">Loading the USB installer…</p>
     <p id="firmware-release" hidden>
       Firmware <strong id="firmware-version"></strong> · <a id="firmware-source">Source commit</a>
     </p>

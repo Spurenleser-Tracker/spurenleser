@@ -160,6 +160,7 @@ p { color: var(--muted); }
 .installer > p + p { margin-top: .75rem; }
 .installer fieldset {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: .75rem;
     min-inline-size: 0;
     margin: 1.5rem 0 1rem;
@@ -173,7 +174,17 @@ p { color: var(--muted); }
 .install-option span span { display: block; color: var(--muted); }
 .install-confirm { padding-top: .75rem; border-top: 1px solid var(--line); }
 .installer input { accent-color: var(--teal); }
-.installer input:focus-visible { outline: 3px solid #127664; outline-offset: 3px; }
+.installer select {
+    width: 100%;
+    min-width: 0;
+    padding: .6rem .45rem;
+    border: 1px solid var(--line);
+    border-radius: .5rem;
+    background: var(--white);
+    color: inherit;
+    font: inherit;
+}
+.installer input:focus-visible, .installer select:focus-visible { outline: 3px solid #127664; outline-offset: 3px; }
 .installer button { margin-block: .85rem 1.25rem; cursor: pointer; }
 .installer button:disabled { opacity: .55; cursor: default; }
 .installer progress { width: 100%; margin-top: .75rem; accent-color: var(--teal); }
