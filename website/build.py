@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import shutil
 import struct
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 from xml.etree import ElementTree
 
 import guides
@@ -16,6 +17,11 @@ GITHUB = "https://github.com/Spurenleser-Tracker/"
 BRANCH = "main"
 LANGUAGES = {"en": "English", "ru": "Русский", "uk": "Українська", "de": "Deutsch"}
 SECTIONS = ("features", "tracker", "screenshots", "system", "hardware", "limits", "start", "docs")
+BOARDS = (
+    ("T-SIM7000G", "PCB 20200415", "t-sim7000g"),
+    ("T-Call A7670E", "V1.0 · H700", "t-call-a7670e"),
+)
+BOARD_ASSETS = [f"{slug}.png" for _, _, slug in BOARDS] + ["LILYGO-LICENSE.txt"]
 SHOTS = ("map-portrait", "history-portrait", "stops", "profiles", "devices-portrait",
          "history-landscape", "web-map", "web-history")
 
@@ -187,7 +193,8 @@ def render(lang, t, installer):
       </section>
       <section class="wrap hardware" id="hardware" aria-labelledby="hardware-title">
         <div class="hardware-inner"><h2 id="hardware-title">{escape(t["hardware"]["title"])}</h2>
-        <p>{escape(t["hardware"]["body"])}</p></div>
+        <p>{escape(t["hardware"]["body"])}</p>
+        <a href="setup/boards/">{escape(guides.GUIDES["boards"][0][list(LANGUAGES).index(lang)])} →</a></div>
         <div class="cadence">
           {cadence_table(t["hardware"])}
           <p>{escape(t["hardware"]["note"])}</p>
@@ -235,7 +242,8 @@ def render(lang, t, installer):
 '''
 
 
-def render_installer(lang, ui, t):
+def render_installer(lang, ui, t, *, tcall=True):
+    tcall_option = '<option value="tcall">T-Call A7670E · V1.0 H700 · 4 MiB</option>' if tcall else ""
     prefix = "../" if lang == "en" else "../../"
     alternate = "".join(
         f'<link rel="alternate" hreflang="{key}" href="{SITE}{installer_path(key)}">'
@@ -271,13 +279,18 @@ def render_installer(lang, ui, t):
     </div>
   </header>
   <main class="wrap block installer" id="main" tabindex="-1">
-    <p class="eyebrow">LILYGO T-SIM7000G · 20200415</p>
+    <p class="eyebrow">LILYGO · ESP32</p>
     <h1>{escape(t["title"])}</h1>
     <p class="lead">{escape(t["description"])}</p>
-    <p><a href="{SITE}{guide_path(lang, 'external-trackers')}">{escape(guides.GUIDES["external-trackers"][0][list(LANGUAGES).index(lang)])} ↗</a></p>
+    <p>{catalog_links(list(LANGUAGES).index(lang), SITE + lang_path(lang) + "setup/")}</p>
     <p>{escape(t["connect"])}</p>
     <fieldset id="install-options" disabled autocomplete="off">
       <legend>{escape(t["mode"])}</legend>
+      <select id="board" name="board" required aria-label="{escape(t["board"])}">
+        <option value="">{escape(t["board"])}</option>
+        <option value="tsim">T-SIM7000G · PCB 20200415 · 16 MiB</option>
+        {tcall_option}
+      </select>
       <label class="install-option">
         <input type="radio" name="mode" value="update">
         <span><strong>{escape(t["update"])}</strong><span>{escape(t["updateHelp"])}</span></span>
@@ -330,13 +343,69 @@ def model_catalog(index):
       <ul class="model-catalog" aria-labelledby="models">{"".join(groups)}</ul>'''
 
 
+def catalog_links(index, prefix):
+    return " · ".join(
+        f'<a href="{prefix}{slug}/">{escape(guides.GUIDES[slug][0][index])} →</a>'
+        for slug in ("boards", "external-trackers")
+    )
+
+
+ENCLOSURES = ROOT.parent / "hardware" / "enclosures"
+DOWNLOADS = (("3MF", ".3mf"), ("STL (ZIP)", "-stl.zip"), ("STEP (ZIP)", "-step.zip"))
+
+
+def build_enclosures():
+    target = PUBLIC / "enclosures"
+    target.mkdir(exist_ok=True)
+    for _, _, slug in BOARDS:
+        source = ENCLOSURES / slug
+        shutil.copyfile(source / f"{slug}.3mf", target / f"{slug}.3mf")
+        for fmt in ("stl", "step"):
+            with ZipFile(target / f"{slug}-{fmt}.zip", "w") as archive:
+                for part in sorted(source.glob(f"*.{fmt}")):
+                    archive.writestr(ZipInfo(f"{slug}-{part.name}"), part.read_bytes(), ZIP_DEFLATED)
+
+
+def board_catalog(index, prefix):
+    links = ("../../install/?board=tsim", "../../install/?board=tcall")
+    cards = []
+    for column, (model, revision, slug) in enumerate(BOARDS):
+        photo = f"{slug}.png"
+        heading = guides.ENCLOSURE_TITLE[index]
+        downloads = "".join(
+            f'<a download href="{prefix}enclosures/{slug}{suffix}" '
+            f'aria-label="{heading}, {model}, {label}">{label}</a>'
+            for label, suffix in DOWNLOADS
+        )
+        specs = "".join(
+            f"<div><dt>{escape(label[index])}</dt><dd>{escape(values[column][index])}</dd></div>"
+            for label, *values in guides.BOARD_SPECS
+        )
+        cards.append(f'''<article>
+          <a class="board-photo" href="{prefix}assets/{photo}">
+            <img src="{prefix}assets/{photo}" alt="LILYGO {model}" width="1000" height="1000">
+          </a>
+          <p class="eyebrow">LILYGO · {revision}</p>
+          <h2>{model}</h2>
+          <dl>{specs}</dl>
+          <a class="button secondary" href="{links[column]}">{guides.BOARD_ACTION[index]} →</a>
+          <div class="enclosure" id="{slug}">
+            <h3>{heading}</h3>
+            <p>{guides.ENCLOSURE_FIT[column][index]}</p>
+            <div class="enclosure-links">{downloads}</div>
+          </div>
+        </article>''')
+    return f'''<div class="board-catalog">{"".join(cards)}</div>
+      <p>{guides.BOARD_PHOTOS[index]} © <a href="https://github.com/Xinyuan-LilyGO/LilyGo-Modem-Series/tree/main/images/product/png">Xinyuan-LilyGO</a>
+      · <a href="{prefix}assets/LILYGO-LICENSE.txt">MIT</a></p>'''
+
+
 def external_note(index, text, prefix):
-    label = guides.GUIDES["external-trackers"][0][index]
     return f'''<aside class="external-note">
         <strong>{escape(guides.EXPERIMENTAL[index])}</strong>
         <p>{escape(text)}</p>
-        <a href="{prefix}external-trackers/">{escape(label)} →</a>
-      </aside>'''
+      </aside>
+      <p class="catalog-links">{catalog_links(index, prefix)}</p>'''
 
 
 def render_guide(lang, ui, slug):
@@ -354,6 +423,12 @@ def render_guide(lang, ui, slug):
     for number, (key, (label, *_)) in enumerate(guides.GUIDES.items(), 1):
         active = ' aria-current="step"' if key == slug else ""
         navigation.append(f'<a href="../{key}/"{active}>{number}. {escape(label[index])}</a>')
+    if slug == "boards":
+        intro = board_catalog(index, prefix)
+    elif slug == "external-trackers":
+        intro = model_catalog(index)
+    else:
+        intro = external_note(index, guides.RELATED[slug][index], "../")
     sections = []
     for number, (heading, text, code) in enumerate(steps, 1):
         snippet = f'<pre tabindex="0"><code>{escape(code)}</code></pre>' if code else ""
@@ -387,7 +462,7 @@ def render_guide(lang, ui, slug):
     <main id="main" tabindex="-1">
       <h1>{escape(title[index])}</h1>
       <p class="lead">{escape(summary[index])}</p>
-      {external_note(index, guides.RELATED[slug][index], "../") if slug in guides.RELATED else model_catalog(index)}
+      {intro}
       <p><a href="{GITHUB}{docs}">{guides.SOURCE[index]} ↗</a></p>
       {f'<h2 id="setup">{guides.SETUP_LINK[index]}</h2>' if slug == "external-trackers" else ""}
       {"".join(sections)}
@@ -411,6 +486,9 @@ def main():
         pages[lang_path(lang)] = render(lang, content[lang], installer[lang])
         pages[installer_path(lang)] = render_installer(lang, content[lang]["ui"], installer[lang])
     (PUBLIC / "assets").mkdir(parents=True, exist_ok=True)
+    build_enclosures()
+    for asset in BOARD_ASSETS:
+        shutil.copyfile(ROOT / "assets" / asset, PUBLIC / "assets" / asset)
     for key in SHOTS:
         image = f"assets/{key}.png"
         shutil.copyfile(ROOT / image, PUBLIC / image)
@@ -443,7 +521,8 @@ def app_installer(bundle):
     for lang in LANGUAGES:
         target = destination / installer_path(lang)
         target.mkdir(parents=True, exist_ok=True)
-        page = render_installer(lang, content[lang]["ui"], installer[lang])
+        page = render_installer(lang, content[lang]["ui"], installer[lang],
+                                tcall=(bundle / "tcall/manifest.json").is_file())
         (target / "index.html").write_text(page, encoding="utf-8")
     for name in ("favicon.svg", "style.css"):
         shutil.copyfile(ROOT / name, destination / name)

@@ -3,11 +3,13 @@ from html.parser import HTMLParser
 from html import escape
 from pathlib import Path
 import struct
+from zipfile import ZipFile
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 
 from guides import GUIDES, MODELS, UNTESTED
-from build import guide_path, LANGUAGES, PUBLIC, SECTIONS, SHOTS, SITE, installer_path, lang_path
+from build import (BOARD_ASSETS, BOARDS, DOWNLOADS, ENCLOSURES, LANGUAGES, PUBLIC,
+                   SECTIONS, SHOTS, SITE, guide_path, installer_path, lang_path)
 
 
 class Page(HTMLParser):
@@ -59,11 +61,26 @@ def verify_page(lang, path, *, installer=False, guide=None):
     check(len(set(ids)) == len(ids), f"{path}: duplicate ids")
     if guide:
         if guide == "external-trackers":
+            current = next(i for i, (_, attrs) in enumerate(page.tags) if attrs.get("aria-current") == "step")
+            check(page.tags[current - 1][1].get("href") == "../boards/",
+                  f"{path}: expected boards immediately before external trackers in sidebar")
             models = [a["data-model"] for a in page.find("a") if "data-model" in a]
             check(len(set(models)) == len(MODELS) and sorted(models) == sorted(m[1] for m in MODELS),
                   f"{path}: missing or duplicate tracker model")
             check(UNTESTED[list(LANGUAGES).index(lang)] in path.read_text(encoding="utf-8"),
                   f"{path}: missing hardware test status")
+        if guide == "boards":
+            images = [a for a in page.find("img") if "/assets/" in a["src"]]
+            check([a["src"].split("/")[-1] for a in images] == ["t-sim7000g.png", "t-call-a7670e.png"]
+                  and all(a.get("alt") for a in images), f"{path}: missing board photos")
+            actions = [a["href"] for a in page.find("a") if a.get("class") == "button secondary"]
+            check(actions == ["../../install/?board=tsim", "../../install/?board=tcall"],
+                  f"{path}: wrong board installation links")
+            downloads = [a for a in page.find("a") if "download" in a]
+            prefix = "../../" if lang == "en" else "../../../"
+            expected = [f"{prefix}enclosures/{slug}{suffix}"
+                        for _, _, slug in BOARDS for _, suffix in DOWNLOADS]
+            check([a["href"] for a in downloads] == expected, f"{path}: wrong enclosure downloads")
         steps = GUIDES[guide][3]
         sections = path.read_text(encoding="utf-8").split("<section>")[1:]
         index = list(LANGUAGES).index(lang)
@@ -99,8 +116,10 @@ def verify_page(lang, path, *, installer=False, guide=None):
 
 
 def verify_installer(path, page, ids):
-    check(set(("install-options", "board-confirmed", "flash-button", "install-status")).issubset(ids),
+    check(set(("install-options", "board", "board-confirmed", "flash-button", "install-status")).issubset(ids),
           f"{path}: missing installer controls")
+    check([item["value"] for item in page.find("option")] == ["", "tsim", "tcall"],
+          f"{path}: wrong board options")
     check(all("checked" not in attrs for attrs in page.find("input")), f"{path}: preselected installer option")
     buttons = page.find("button")
     check(len(buttons) == 1 and "disabled" in buttons[0], f"{path}: installer must start disabled")
@@ -131,6 +150,22 @@ def main():
     paths.update(guide_path(lang, slug) for lang in LANGUAGES for slug in GUIDES)
     expected.update(f"{path}index.html" for path in paths)
     expected.update(f"assets/{key}.png" for key in SHOTS)
+    expected.update(f"assets/{name}" for name in BOARD_ASSETS)
+    for _, _, slug in BOARDS:
+        expected.update(f"enclosures/{slug}{suffix}" for _, suffix in DOWNLOADS)
+        source = ENCLOSURES / slug
+        target = PUBLIC / "enclosures"
+        model = f"{slug}.3mf"
+        check((target / model).read_bytes() == (source / model).read_bytes(), f"Wrong file: {model}")
+        with ZipFile(target / model) as archive:
+            root = ElementTree.fromstring(archive.read("3D/3dmodel.model"))
+            check(len(root.findall(".//{*}item")) == 2, f"{model}: expected both halves")
+        for fmt in ("stl", "step"):
+            with ZipFile(target / f"{slug}-{fmt}.zip") as archive:
+                parts = sorted(source.glob(f"*.{fmt}"))
+                check(len(parts) == len(archive.namelist()) == 2, f"{slug}: expected two {fmt} files")
+                for part in parts:
+                    check(archive.read(f"{slug}-{part.name}") == part.read_bytes(), f"Wrong part: {part}")
     demo = PUBLIC.parent / "demo"
     expected.update(f"demo/{path.relative_to(demo).as_posix()}" for path in demo.rglob("*") if path.is_file())
     check("demo/index.html" in expected, "Missing web demo build")
