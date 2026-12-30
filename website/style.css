@@ -236,7 +236,7 @@ p { color: var(--muted); }
 
 .board-catalog ~ .button { margin-top: 1.25rem; }
 .board-catalog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-block: 2rem 1rem; }
-.board-catalog article { display: grid; grid-row: span 9; grid-template-rows: subgrid; gap: 0; background: var(--white); border: 1px solid var(--line); border-radius: 1rem; padding: 1rem; }
+.board-catalog article { display: grid; grid-row: span 10; grid-template-rows: subgrid; gap: 0; background: var(--white); border: 1px solid var(--line); border-radius: 1rem; padding: 1rem; }
 .board-photo { display: grid; justify-items: center; background: var(--section); border-radius: .65rem; cursor: zoom-in; }
 .board-photo img { width: min(100%, 20rem); }
 .board-catalog .eyebrow { margin-block: 1rem .5rem; }
@@ -244,6 +244,12 @@ p { color: var(--muted); }
 .board-catalog dl div { border-top: 1px solid var(--line); padding-block: .75rem; }
 .board-catalog dt { font-weight: 650; }
 .board-catalog dd { margin: .2rem 0 0; color: var(--muted); }
+.enclosure { display: flex; flex-direction: column; border-top: 1px solid var(--line); margin-top: 1.25rem; padding-top: 1rem; }
+.enclosure h3 { font-size: 1rem; overflow-wrap: anywhere; }
+.enclosure p { margin: .35rem 0 .75rem; font-size: .94rem; }
+.enclosure-links { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: auto; }
+.enclosure-links a { background: var(--section); border-radius: .45rem; padding: .6rem .65rem; font-size: .9rem; font-weight: 650; }
+.enclosure-links a:hover { background: var(--leaf); }
 .board-catalog .button { justify-self: start; margin-top: .75rem; }
 @media (max-width: 42rem) {
     .board-catalog { grid-template-columns: 1fr; }

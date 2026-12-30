@@ -3,11 +3,13 @@ from html.parser import HTMLParser
 from html import escape
 from pathlib import Path
 import struct
+from zipfile import ZipFile
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 
 from guides import GUIDES, MODELS, UNTESTED
-from build import BOARD_ASSETS, guide_path, LANGUAGES, PUBLIC, SECTIONS, SHOTS, SITE, installer_path, lang_path
+from build import (BOARD_ASSETS, BOARDS, DOWNLOADS, ENCLOSURES, LANGUAGES, PUBLIC,
+                   SECTIONS, SHOTS, SITE, guide_path, installer_path, lang_path)
 
 
 class Page(HTMLParser):
@@ -75,6 +77,11 @@ def verify_page(lang, path, *, installer=False, guide=None):
             check(len(actions) == 2 and actions[0] == "../../install/"
                   and actions[1].endswith("board-setup.md#t-call-a7670e-v10-h700-4-mib"),
                   f"{path}: wrong board installation links")
+            downloads = [a for a in page.find("a") if "download" in a]
+            prefix = "../../" if lang == "en" else "../../../"
+            expected = [f"{prefix}enclosures/{slug}{suffix}"
+                        for _, _, slug in BOARDS for _, suffix in DOWNLOADS]
+            check([a["href"] for a in downloads] == expected, f"{path}: wrong enclosure downloads")
         steps = GUIDES[guide][3]
         sections = path.read_text(encoding="utf-8").split("<section>")[1:]
         index = list(LANGUAGES).index(lang)
@@ -143,6 +150,21 @@ def main():
     expected.update(f"{path}index.html" for path in paths)
     expected.update(f"assets/{key}.png" for key in SHOTS)
     expected.update(f"assets/{name}" for name in BOARD_ASSETS)
+    for _, _, slug in BOARDS:
+        expected.update(f"enclosures/{slug}{suffix}" for _, suffix in DOWNLOADS)
+        source = ENCLOSURES / slug
+        target = PUBLIC / "enclosures"
+        model = f"{slug}.3mf"
+        check((target / model).read_bytes() == (source / model).read_bytes(), f"Wrong file: {model}")
+        with ZipFile(target / model) as archive:
+            root = ElementTree.fromstring(archive.read("3D/3dmodel.model"))
+            check(len(root.findall(".//{*}item")) == 2, f"{model}: expected both halves")
+        for fmt in ("stl", "step"):
+            with ZipFile(target / f"{slug}-{fmt}.zip") as archive:
+                parts = sorted(source.glob(f"*.{fmt}"))
+                check(len(parts) == len(archive.namelist()) == 2, f"{slug}: expected two {fmt} files")
+                for part in parts:
+                    check(archive.read(f"{slug}-{part.name}") == part.read_bytes(), f"Wrong part: {part}")
     demo = PUBLIC.parent / "demo"
     expected.update(f"demo/{path.relative_to(demo).as_posix()}" for path in demo.rglob("*") if path.is_file())
     check("demo/index.html" in expected, "Missing web demo build")

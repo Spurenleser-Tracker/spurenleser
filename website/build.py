@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import shutil
 import struct
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 from xml.etree import ElementTree
 
 import guides
@@ -17,10 +18,10 @@ BRANCH = "main"
 LANGUAGES = {"en": "English", "ru": "Русский", "uk": "Українська", "de": "Deutsch"}
 SECTIONS = ("features", "tracker", "screenshots", "system", "hardware", "limits", "start", "docs")
 BOARDS = (
-    ("T-SIM7000G", "PCB 20200415", "t-sim7000g.png"),
-    ("T-Call A7670E", "V1.0 · H700", "t-call-a7670e.png"),
+    ("T-SIM7000G", "PCB 20200415", "t-sim7000g"),
+    ("T-Call A7670E", "V1.0 · H700", "t-call-a7670e"),
 )
-BOARD_ASSETS = [photo for _, _, photo in BOARDS] + ["LILYGO-LICENSE.txt"]
+BOARD_ASSETS = [f"{slug}.png" for _, _, slug in BOARDS] + ["LILYGO-LICENSE.txt"]
 SHOTS = ("map-portrait", "history-portrait", "stops", "profiles", "devices-portrait",
          "history-landscape", "web-map", "web-history")
 
@@ -343,10 +344,33 @@ def catalog_links(index, prefix):
     )
 
 
+ENCLOSURES = ROOT.parent / "hardware" / "enclosures"
+DOWNLOADS = (("3MF", ".3mf"), ("STL (ZIP)", "-stl.zip"), ("STEP (ZIP)", "-step.zip"))
+
+
+def build_enclosures():
+    target = PUBLIC / "enclosures"
+    target.mkdir(exist_ok=True)
+    for _, _, slug in BOARDS:
+        source = ENCLOSURES / slug
+        shutil.copyfile(source / f"{slug}.3mf", target / f"{slug}.3mf")
+        for fmt in ("stl", "step"):
+            with ZipFile(target / f"{slug}-{fmt}.zip", "w") as archive:
+                for part in sorted(source.glob(f"*.{fmt}")):
+                    archive.writestr(ZipInfo(f"{slug}-{part.name}"), part.read_bytes(), ZIP_DEFLATED)
+
+
 def board_catalog(index, prefix, docs):
     links = ("../../install/", f"{GITHUB}{docs}#t-call-a7670e-v10-h700-4-mib")
     cards = []
-    for column, (model, revision, photo) in enumerate(BOARDS):
+    for column, (model, revision, slug) in enumerate(BOARDS):
+        photo = f"{slug}.png"
+        heading = guides.ENCLOSURE_TITLE[index]
+        downloads = "".join(
+            f'<a download href="{prefix}enclosures/{slug}{suffix}" '
+            f'aria-label="{heading}, {model}, {label}">{label}</a>'
+            for label, suffix in DOWNLOADS
+        )
         specs = "".join(
             f"<div><dt>{escape(label[index])}</dt><dd>{escape(values[column][index])}</dd></div>"
             for label, *values in guides.BOARD_SPECS
@@ -359,6 +383,11 @@ def board_catalog(index, prefix, docs):
           <h2>{model}</h2>
           <dl>{specs}</dl>
           <a class="button secondary" href="{links[column]}">{guides.BOARD_ACTIONS[column][index]} →</a>
+          <div class="enclosure" id="{slug}">
+            <h3>{heading}</h3>
+            <p>{guides.ENCLOSURE_FIT[column][index]}</p>
+            <div class="enclosure-links">{downloads}</div>
+          </div>
         </article>''')
     return f'''<div class="board-catalog">{"".join(cards)}</div>
       <p>{guides.BOARD_PHOTOS[index]} © <a href="https://github.com/Xinyuan-LilyGO/LilyGo-Modem-Series/tree/main/images/product/png">Xinyuan-LilyGO</a>
@@ -451,6 +480,7 @@ def main():
         pages[lang_path(lang)] = render(lang, content[lang], installer[lang])
         pages[installer_path(lang)] = render_installer(lang, content[lang]["ui"], installer[lang])
     (PUBLIC / "assets").mkdir(parents=True, exist_ok=True)
+    build_enclosures()
     for asset in BOARD_ASSETS:
         shutil.copyfile(ROOT / "assets" / asset, PUBLIC / "assets" / asset)
     for key in SHOTS:

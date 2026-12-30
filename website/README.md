@@ -8,6 +8,13 @@ serves English at the project URL and the translations at `ru/`, `uk/` and `de/`
 - [Ukrainian](https://spurenleser-tracker.github.io/spurenleser/uk/)
 - [German](https://spurenleser-tracker.github.io/spurenleser/de/)
 
+## Printable enclosures
+
+The [supported boards guide](https://spurenleser-tracker.github.io/spurenleser/setup/boards/)
+offers one 3MF and separate STL and STEP archives per board. The build copies the
+3MF and packages both halves from [hardware/enclosures](../hardware/enclosures/).
+Update all three formats together and keep the fit notes in `guides.py` current.
+
 ## Experimental tracker catalog
 
 The [third-party setup guide](https://spurenleser-tracker.github.io/spurenleser/setup/external-trackers/)

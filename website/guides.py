@@ -337,3 +337,18 @@ BOARD_ACTIONS = (
     ("T-Call build guide", "Инструкция для T-Call", "Інструкція для T-Call", "Anleitung für T-Call"),
 )
 BOARD_PHOTOS = ("Photos", "Фото", "Фото", "Fotos")
+
+ENCLOSURE_TITLE = (
+    "Download enclosure files", "Скачать модели корпуса",
+    "Завантажити моделі корпусу", "Gehäusedateien herunterladen",
+)
+ENCLOSURE_FIT = (
+    ("Printed and assembled with an 18650 cell.",
+     "Корпус напечатали и собрали с аккумулятором 18650.",
+     "Корпус надрукували й зібрали з акумулятором 18650.",
+     "Gehäuse gedruckt und mit einem 18650-Akku montiert."),
+    ("V6 fits a 111 × 20 mm antenna. Fit checked in CAD only.",
+     "V6 для антенны 111 × 20 мм. Посадку проверили только в CAD.",
+     "V6 для антени 111 × 20 мм. Посадку перевірили лише в CAD.",
+     "V6 für eine 111 × 20 mm große Antenne. Passform nur im CAD geprüft."),
+)
