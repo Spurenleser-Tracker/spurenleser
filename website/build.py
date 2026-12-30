@@ -242,7 +242,8 @@ def render(lang, t, installer):
 '''
 
 
-def render_installer(lang, ui, t):
+def render_installer(lang, ui, t, *, tcall=True):
+    tcall_option = '<option value="tcall">T-Call A7670E · V1.0 H700 · 4 MiB</option>' if tcall else ""
     prefix = "../" if lang == "en" else "../../"
     alternate = "".join(
         f'<link rel="alternate" hreflang="{key}" href="{SITE}{installer_path(key)}">'
@@ -278,13 +279,18 @@ def render_installer(lang, ui, t):
     </div>
   </header>
   <main class="wrap block installer" id="main" tabindex="-1">
-    <p class="eyebrow">LILYGO T-SIM7000G · 20200415</p>
+    <p class="eyebrow">LILYGO · ESP32</p>
     <h1>{escape(t["title"])}</h1>
     <p class="lead">{escape(t["description"])}</p>
     <p>{catalog_links(list(LANGUAGES).index(lang), SITE + lang_path(lang) + "setup/")}</p>
     <p>{escape(t["connect"])}</p>
     <fieldset id="install-options" disabled autocomplete="off">
       <legend>{escape(t["mode"])}</legend>
+      <select id="board" name="board" required aria-label="{escape(t["board"])}">
+        <option value="">{escape(t["board"])}</option>
+        <option value="tsim">T-SIM7000G · PCB 20200415 · 16 MiB</option>
+        {tcall_option}
+      </select>
       <label class="install-option">
         <input type="radio" name="mode" value="update">
         <span><strong>{escape(t["update"])}</strong><span>{escape(t["updateHelp"])}</span></span>
@@ -360,8 +366,8 @@ def build_enclosures():
                     archive.writestr(ZipInfo(f"{slug}-{part.name}"), part.read_bytes(), ZIP_DEFLATED)
 
 
-def board_catalog(index, prefix, docs):
-    links = ("../../install/", f"{GITHUB}{docs}#t-call-a7670e-v10-h700-4-mib")
+def board_catalog(index, prefix):
+    links = ("../../install/?board=tsim", "../../install/?board=tcall")
     cards = []
     for column, (model, revision, slug) in enumerate(BOARDS):
         photo = f"{slug}.png"
@@ -382,7 +388,7 @@ def board_catalog(index, prefix, docs):
           <p class="eyebrow">LILYGO · {revision}</p>
           <h2>{model}</h2>
           <dl>{specs}</dl>
-          <a class="button secondary" href="{links[column]}">{guides.BOARD_ACTIONS[column][index]} →</a>
+          <a class="button secondary" href="{links[column]}">{guides.BOARD_ACTION[index]} →</a>
           <div class="enclosure" id="{slug}">
             <h3>{heading}</h3>
             <p>{guides.ENCLOSURE_FIT[column][index]}</p>
@@ -418,7 +424,7 @@ def render_guide(lang, ui, slug):
         active = ' aria-current="step"' if key == slug else ""
         navigation.append(f'<a href="../{key}/"{active}>{number}. {escape(label[index])}</a>')
     if slug == "boards":
-        intro = board_catalog(index, prefix, docs)
+        intro = board_catalog(index, prefix)
     elif slug == "external-trackers":
         intro = model_catalog(index)
     else:
@@ -515,7 +521,8 @@ def app_installer(bundle):
     for lang in LANGUAGES:
         target = destination / installer_path(lang)
         target.mkdir(parents=True, exist_ok=True)
-        page = render_installer(lang, content[lang]["ui"], installer[lang])
+        page = render_installer(lang, content[lang]["ui"], installer[lang],
+                                tcall=(bundle / "tcall/manifest.json").is_file())
         (target / "index.html").write_text(page, encoding="utf-8")
     for name in ("favicon.svg", "style.css"):
         shutil.copyfile(ROOT / name, destination / name)

@@ -29,18 +29,23 @@ The installer is available at [install/](https://spurenleser-tracker.github.io/s
 [ru/install/](https://spurenleser-tracker.github.io/spurenleser/ru/install/),
 [uk/install/](https://spurenleser-tracker.github.io/spurenleser/uk/install/) and
 [de/install/](https://spurenleser-tracker.github.io/spurenleser/de/install/). It uses
-Web Serial in desktop Chrome and Edge for the 16 MB LILYGO T-SIM7000G marked
-`20200415`. Confirm the marking before choosing the serial port.
+Web Serial in desktop Chrome and Edge. The board guide preselects the matching
+firmware. Check the printed revision before choosing the serial port.
 
-The [firmware manifest](https://spurenleser-tracker.github.io/firmware/manifest.json)
-identifies the published build. The installer fetches the
-manifest for the chosen mode and verifies all file sizes and SHA-256 digests
-before it opens a serial port. Espressif's pinned esptool-js v0.7.1 bundle
+| Installer | Flash | Published manifest |
+| --- | --- | --- |
+| [T-SIM7000G PCB 20200415](https://spurenleser-tracker.github.io/spurenleser/install/?board=tsim) | 16 MiB | [T-SIM7000G](https://spurenleser-tracker.github.io/firmware/manifest.json) |
+| [T-Call A7670E V1.0 H700](https://spurenleser-tracker.github.io/spurenleser/install/?board=tcall) | 4 MiB | [T-Call](https://spurenleser-tracker.github.io/firmware/tcall/manifest.json) |
+
+The installer verifies the image headers, embedded release and board identity,
+partition table, file sizes and SHA-256 digests before opening a serial port.
+Espressif's pinned esptool-js v0.7.1 bundle
 performs the flash writes with full-chip erase disabled.
 
-The update mode checks the existing partition table before writing the factory
-application and resetting the OTA boot selection. First installation also writes
-the bootloader and the partition table. Both modes leave the NVS and telemetry
+Both modes check the ESP32 and its flash size. Updates require a matching
+partition table and write only the initial application and OTA selection.
+First installation accepts a blank or matching partition table and also
+writes the bootloader and partition table. Both modes leave the NVS and telemetry
 partitions out of the flash write list. Firmware 0.12.0+ generates credentials and registers after owner and network
 setup. Follow the board setup guide linked on the installer page.
 

@@ -154,7 +154,7 @@
         },
         {
           "title": "Prepare the board",
-          "body": "Check the board revision and follow its build guide. The browser installer is for T-SIM7000G PCB 20200415 only. For T-Call A7670E V1.0 use the separate T-Call build."
+          "body": "Check the board revision and connect it by USB. Choose T-SIM7000G PCB 20200415 or T-Call A7670E V1.0 in the browser installer."
         },
         {
           "title": "Add the tracker in the app",
@@ -407,7 +407,7 @@
         },
         {
           "title": "Подготовьте плату",
-          "body": "Сверьте ревизию платы и следуйте инструкции для неё. Установщик в браузере подходит только для T-SIM7000G PCB 20200415. Для T-Call A7670E V1.0 соберите отдельную прошивку T-Call."
+          "body": "Сверьте ревизию платы и подключите её по USB. В установщике выберите T-SIM7000G PCB 20200415 или T-Call A7670E V1.0."
         },
         {
           "title": "Добавьте трекер в приложении",
@@ -660,7 +660,7 @@
         },
         {
           "title": "Підготуйте плату",
-          "body": "Звірте ревізію плати та дотримуйтеся інструкцій для неї. Інсталятор у браузері підходить лише для T-SIM7000G PCB 20200415. Для T-Call A7670E V1.0 зберіть окрему прошивку T-Call."
+          "body": "Звірте ревізію плати й підключіть її через USB. В інсталяторі виберіть T-SIM7000G PCB 20200415 або T-Call A7670E V1.0."
         },
         {
           "title": "Додайте трекер у застосунку",
@@ -913,7 +913,7 @@
         },
         {
           "title": "Platine vorbereiten",
-          "body": "Prüfe die Platinenrevision und folge der zugehörigen Build-Anleitung. Der Browser-Installer ist nur für T-SIM7000G PCB 20200415. Nutze für T-Call A7670E V1.0 den separaten T-Call-Build."
+          "body": "Prüfe die Platinenrevision und verbinde die Platine per USB. Wähle im Browser-Installer T-SIM7000G PCB 20200415 oder T-Call A7670E V1.0."
         },
         {
           "title": "Tracker in der App hinzufügen",

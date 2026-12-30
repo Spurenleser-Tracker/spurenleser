@@ -74,8 +74,7 @@ def verify_page(lang, path, *, installer=False, guide=None):
             check([a["src"].split("/")[-1] for a in images] == ["t-sim7000g.png", "t-call-a7670e.png"]
                   and all(a.get("alt") for a in images), f"{path}: missing board photos")
             actions = [a["href"] for a in page.find("a") if a.get("class") == "button secondary"]
-            check(len(actions) == 2 and actions[0] == "../../install/"
-                  and actions[1].endswith("board-setup.md#t-call-a7670e-v10-h700-4-mib"),
+            check(actions == ["../../install/?board=tsim", "../../install/?board=tcall"],
                   f"{path}: wrong board installation links")
             downloads = [a for a in page.find("a") if "download" in a]
             prefix = "../../" if lang == "en" else "../../../"
@@ -117,8 +116,10 @@ def verify_page(lang, path, *, installer=False, guide=None):
 
 
 def verify_installer(path, page, ids):
-    check(set(("install-options", "board-confirmed", "flash-button", "install-status")).issubset(ids),
+    check(set(("install-options", "board", "board-confirmed", "flash-button", "install-status")).issubset(ids),
           f"{path}: missing installer controls")
+    check([item["value"] for item in page.find("option")] == ["", "tsim", "tcall"],
+          f"{path}: wrong board options")
     check(all("checked" not in attrs for attrs in page.find("input")), f"{path}: preselected installer option")
     buttons = page.find("button")
     check(len(buttons) == 1 and "disabled" in buttons[0], f"{path}: installer must start disabled")

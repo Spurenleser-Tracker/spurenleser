@@ -326,16 +326,13 @@ BOARD_SPECS = (
       "Найдите маркировку 20200415. Подключите плату по USB и откройте установщик в Chrome или Edge на компьютере.",
       "Знайдіть маркування 20200415. Підключіть плату через USB і відкрийте інсталятор у Chrome або Edge на комп’ютері.",
       "Prüfe die Kennzeichnung 20200415. Verbinde die Platine per USB und öffne das Installationsprogramm in Chrome oder Edge am Computer."),
-     ("Build separately with ESP-IDF for V1.0. V1.1 uses different pins. The browser installer is incompatible.",
-      "Соберите прошивку для V1.0 в ESP-IDF. У V1.1 другая распиновка. Браузерный установщик для T-Call не подходит.",
-      "Зберіть прошивку для V1.0 в ESP-IDF. У V1.1 інше призначення контактів. Браузерний інсталятор для T-Call не підходить.",
-      "Erstelle mit ESP-IDF eine eigene Firmware für V1.0. V1.1 hat eine andere Pinbelegung. Der Browser-Installer unterstützt das T-Call nicht.")),
+     ("Check the V1.0 marking and open the USB installer in desktop Chrome or Edge. V1.1 uses different pins and is unsupported.",
+      "Найдите маркировку V1.0. Откройте USB-установщик в Chrome или Edge на компьютере. У V1.1 другая распиновка, эта прошивка ей не подходит.",
+      "Знайдіть маркування V1.0. Відкрийте USB-інсталятор у Chrome або Edge на комп’ютері. У V1.1 інше призначення контактів, ця прошивка їй не підходить.",
+      "Prüfe die Kennzeichnung V1.0 und öffne den USB-Installer in Chrome oder Edge am Computer. V1.1 hat eine andere Pinbelegung und wird nicht unterstützt.")),
 )
 
-BOARD_ACTIONS = (
-    ("Open USB installer", "Открыть USB-установщик", "Відкрити USB-інсталятор", "USB-Installer öffnen"),
-    ("T-Call build guide", "Инструкция для T-Call", "Інструкція для T-Call", "Anleitung für T-Call"),
-)
+BOARD_ACTION = ("Open USB installer", "Открыть USB-установщик", "Відкрити USB-інсталятор", "USB-Installer öffnen")
 BOARD_PHOTOS = ("Photos", "Фото", "Фото", "Fotos")
 
 ENCLOSURE_TITLE = (
