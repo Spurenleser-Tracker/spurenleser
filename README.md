@@ -16,6 +16,7 @@ confirmed device settings.
 | [Getting started](docs/getting-started.md) | Set up the backend, provision a tracker, connect Android and verify the first upload |
 | [Architecture](docs/architecture.md) | Component boundaries, ownership, telemetry, commands and configuration |
 | [Hardware](docs/hardware.md) | Supported board, pin assignments, storage, battery sensing and tracking schedule |
+| [Printable enclosures](hardware/enclosures/) | 3MF, STL and STEP files for the T-SIM7000G and T-Call A7670E |
 | [Operations and troubleshooting](docs/operations.md) | Diagnose missing data, Bluetooth failures and pending commands, and handle updates and backups |
 | [Development and releases](docs/development.md) | Component toolchains, contract changes, checks and release coordination |
 
