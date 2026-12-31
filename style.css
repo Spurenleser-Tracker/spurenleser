@@ -247,10 +247,13 @@ p { color: var(--muted); }
 
 .board-catalog ~ .button { margin-top: 1.25rem; }
 .board-catalog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-block: 2rem 1rem; }
-.board-catalog article { display: grid; grid-row: span 10; grid-template-rows: subgrid; gap: 0; background: var(--white); border: 1px solid var(--line); border-radius: 1rem; padding: 1rem; }
+.board-catalog article { display: grid; grid-row: span 11; grid-template-rows: subgrid; gap: 0; background: var(--white); border: 1px solid var(--line); border-radius: 1rem; padding: 1rem; }
 .board-photo { display: grid; justify-items: center; background: var(--section); border-radius: .65rem; cursor: zoom-in; }
 .board-photo img { width: min(100%, 20rem); }
 .board-catalog .eyebrow { margin-block: 1rem .5rem; }
+.board-advice { margin-bottom: 1rem; padding: .8rem 1rem; border-inline-start: .25rem solid var(--teal); background: var(--section); color: var(--deep); border-radius: .4rem; font-size: .94rem; }
+.board-advice strong { display: block; margin-bottom: .3rem; }
+.gps-warning { border-color: #a65c0c; background: #fff3dc; color: #633709; }
 .board-catalog dl { display: grid; grid-row: span 5; grid-template-rows: subgrid; margin: 0; }
 .board-catalog dl div { border-top: 1px solid var(--line); padding-block: .75rem; }
 .board-catalog dt { font-weight: 650; }

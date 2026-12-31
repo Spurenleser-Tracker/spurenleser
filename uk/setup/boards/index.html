@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Підтримувані плати | Spurenleser</title>
-  <meta name="description" content="Для роботи від акумулятора вибирайте T-SIM7000G. Якщо є постійне живлення й потрібна мережа LTE, підійде T-Call. Перед встановленням звірте ревізію на платі. Кожна модель має власну прошивку.">
+  <meta name="description" content="Для нового трекера рекомендуємо T-SIM7000G. Перевірте, які мережі підтримує ваш оператор, і виберіть прошивку для своєї ревізії плати.">
   <link rel="canonical" href="https://spurenleser-tracker.github.io/spurenleser/uk/setup/boards/">
   <link rel="alternate" hreflang="en" href="https://spurenleser-tracker.github.io/spurenleser/setup/boards/"><link rel="alternate" hreflang="ru" href="https://spurenleser-tracker.github.io/spurenleser/ru/setup/boards/"><link rel="alternate" hreflang="uk" href="https://spurenleser-tracker.github.io/spurenleser/uk/setup/boards/"><link rel="alternate" hreflang="de" href="https://spurenleser-tracker.github.io/spurenleser/de/setup/boards/"><link rel="alternate" hreflang="x-default" href="https://spurenleser-tracker.github.io/spurenleser/setup/boards/">
   <link rel="icon" href="../../../favicon.svg">
@@ -20,13 +20,14 @@
     <nav aria-label="Інструкції з налаштування"><p class="eyebrow">Інструкції з налаштування</p><a href="../server/">1. Сервер і база даних</a><a href="../web/">2. Вебзастосунок і HTTPS</a><a href="../tracker/">3. Налаштування трекера</a><a href="../android/">4. Застосунок Android</a><a href="../boards/" aria-current="step">5. Підтримувані плати</a><a href="../external-trackers/">6. Сторонні GPS-трекери</a></nav>
     <main id="main" tabindex="-1">
       <h1>Підтримувані плати</h1>
-      <p class="lead">Для роботи від акумулятора вибирайте T-SIM7000G. Якщо є постійне живлення й потрібна мережа LTE, підійде T-Call. Перед встановленням звірте ревізію на платі. Кожна модель має власну прошивку.</p>
+      <p class="lead">Для нового трекера рекомендуємо T-SIM7000G. Перевірте, які мережі підтримує ваш оператор, і виберіть прошивку для своєї ревізії плати.</p>
       <div class="board-catalog"><article>
           <a class="board-photo" href="../../../assets/t-sim7000g.png">
             <img src="../../../assets/t-sim7000g.png" alt="LILYGO T-SIM7000G" width="1000" height="1000">
           </a>
           <p class="eyebrow">LILYGO · PCB 20200415</p>
           <h2>T-SIM7000G</h2>
+          <p class="board-advice"><strong>Рекомендуємо для нових трекерів</strong> Перед купівлею дізнайтеся, чи є в оператора покриття LTE-M або NB-IoT там, де працюватиме трекер. Якщо потрібні SMS, перевірте й покриття GSM.</p>
           <dl><div><dt>Флешпам’ять</dt><dd>16 МіБ</dd></div><div><dt>Мобільна мережа</dt><dd>LTE-M або NB-IoT з переходом на GSM. Для SMS потрібен GSM.</dd></div><div><dt>Живлення</dt><dd>USB або акумулятор. Трекер може засинати між вимірами й передавати рівень заряду.</dd></div><div><dt>Журнал без зв’язку</dt><dd>microSD або внутрішня пам’ять</dd></div><div><dt>Встановлення</dt><dd>Знайдіть маркування 20200415. Підключіть плату через USB і відкрийте інсталятор у Chrome або Edge на комп’ютері.</dd></div></dl>
           <a class="button secondary" href="../../install/?board=tsim">Відкрити USB-інсталятор →</a>
           <div class="enclosure" id="t-sim7000g">
@@ -40,6 +41,7 @@
           </a>
           <p class="eyebrow">LILYGO · V1.0 · H700</p>
           <h2>T-Call A7670E</h2>
+          <p class="board-advice gps-warning"><strong>Не рекомендуємо для GPS-трекера</strong> Під час наших тестів через стрибки координат трекер нараховував кілометри пробігу, стоячи на місці. За слабкого сигналу GPS він іноді кілька хвилин не міг визначити своє положення.</p>
           <dl><div><dt>Флешпам’ять</dt><dd>4 МіБ</dd></div><div><dt>Мобільна мережа</dt><dd>Модем автоматично вибирає LTE або GSM.</dd></div><div><dt>Живлення</dt><dd>Лише зовнішнє живлення. Прошивка працює без глибокого сну й контролю заряду.</dd></div><div><dt>Журнал без зв’язку</dt><dd>Лише внутрішня пам’ять</dd></div><div><dt>Встановлення</dt><dd>Знайдіть маркування V1.0. Відкрийте USB-інсталятор у Chrome або Edge на комп’ютері. У V1.1 інше призначення контактів, ця прошивка їй не підходить.</dd></div></dl>
           <a class="button secondary" href="../../install/?board=tcall">Відкрити USB-інсталятор →</a>
           <div class="enclosure" id="t-call-a7670e">

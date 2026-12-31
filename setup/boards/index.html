@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Supported boards | Spurenleser</title>
-  <meta name="description" content="For battery operation, choose the T-SIM7000G. For LTE with continuous external power, choose the T-Call. Check the PCB revision before flashing. Each board needs its own firmware.">
+  <meta name="description" content="We recommend the T-SIM7000G for new trackers. Check which networks your carrier supports and match the firmware to the board revision.">
   <link rel="canonical" href="https://spurenleser-tracker.github.io/spurenleser/setup/boards/">
   <link rel="alternate" hreflang="en" href="https://spurenleser-tracker.github.io/spurenleser/setup/boards/"><link rel="alternate" hreflang="ru" href="https://spurenleser-tracker.github.io/spurenleser/ru/setup/boards/"><link rel="alternate" hreflang="uk" href="https://spurenleser-tracker.github.io/spurenleser/uk/setup/boards/"><link rel="alternate" hreflang="de" href="https://spurenleser-tracker.github.io/spurenleser/de/setup/boards/"><link rel="alternate" hreflang="x-default" href="https://spurenleser-tracker.github.io/spurenleser/setup/boards/">
   <link rel="icon" href="../../favicon.svg">
@@ -20,13 +20,14 @@
     <nav aria-label="Setup guides"><p class="eyebrow">Setup guides</p><a href="../server/">1. Server and database</a><a href="../web/">2. Web app and HTTPS</a><a href="../tracker/">3. Tracker setup</a><a href="../android/">4. Android app</a><a href="../boards/" aria-current="step">5. Supported boards</a><a href="../external-trackers/">6. Third-party GPS trackers</a></nav>
     <main id="main" tabindex="-1">
       <h1>Supported boards</h1>
-      <p class="lead">For battery operation, choose the T-SIM7000G. For LTE with continuous external power, choose the T-Call. Check the PCB revision before flashing. Each board needs its own firmware.</p>
+      <p class="lead">We recommend the T-SIM7000G for new trackers. Check which networks your carrier supports and match the firmware to the board revision.</p>
       <div class="board-catalog"><article>
           <a class="board-photo" href="../../assets/t-sim7000g.png">
             <img src="../../assets/t-sim7000g.png" alt="LILYGO T-SIM7000G" width="1000" height="1000">
           </a>
           <p class="eyebrow">LILYGO · PCB 20200415</p>
           <h2>T-SIM7000G</h2>
+          <p class="board-advice"><strong>Recommended for new trackers</strong> Before buying, check whether your carrier offers LTE-M or NB-IoT where you plan to use the tracker. If you need SMS, check GSM coverage too.</p>
           <dl><div><dt>Flash memory</dt><dd>16 MiB</dd></div><div><dt>Mobile network</dt><dd>LTE-M or NB-IoT with GSM fallback. SMS requires GSM.</dd></div><div><dt>Power</dt><dd>USB or battery. The tracker can sleep between fixes and report battery level.</dd></div><div><dt>Offline log</dt><dd>microSD or internal flash</dd></div><div><dt>Installation</dt><dd>Check for the 20200415 marking. Connect via USB and open the installer in desktop Chrome or Edge.</dd></div></dl>
           <a class="button secondary" href="../../install/?board=tsim">Open USB installer →</a>
           <div class="enclosure" id="t-sim7000g">
@@ -40,6 +41,7 @@
           </a>
           <p class="eyebrow">LILYGO · V1.0 · H700</p>
           <h2>T-Call A7670E</h2>
+          <p class="board-advice gps-warning"><strong>Not recommended for GPS tracking</strong> In our tests, GPS drift added kilometres to the recorded distance while the tracker stayed in one place. With a weak signal, it sometimes took several minutes to get a fix.</p>
           <dl><div><dt>Flash memory</dt><dd>4 MiB</dd></div><div><dt>Mobile network</dt><dd>The modem automatically selects LTE or GSM.</dd></div><div><dt>Power</dt><dd>External power only. The firmware runs continuously without battery monitoring.</dd></div><div><dt>Offline log</dt><dd>Internal flash only</dd></div><div><dt>Installation</dt><dd>Check the V1.0 marking and open the USB installer in desktop Chrome or Edge. V1.1 uses different pins and is unsupported.</dd></div></dl>
           <a class="button secondary" href="../../install/?board=tcall">Open USB installer →</a>
           <div class="enclosure" id="t-call-a7670e">
