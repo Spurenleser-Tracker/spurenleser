@@ -372,6 +372,8 @@ def board_catalog(index, prefix):
     for column, (model, revision, slug) in enumerate(BOARDS):
         photo = f"{slug}.png"
         heading = guides.ENCLOSURE_TITLE[index]
+        title, detail = guides.BOARD_ADVICE[slug]
+        advice = "board-advice gps-warning" if slug == "t-call-a7670e" else "board-advice"
         downloads = "".join(
             f'<a download href="{prefix}enclosures/{slug}{suffix}" '
             f'aria-label="{heading}, {model}, {label}">{label}</a>'
@@ -387,6 +389,7 @@ def board_catalog(index, prefix):
           </a>
           <p class="eyebrow">LILYGO · {revision}</p>
           <h2>{model}</h2>
+          <p class="{advice}"><strong>{escape(title[index])}</strong> {escape(detail[index])}</p>
           <dl>{specs}</dl>
           <a class="button secondary" href="{links[column]}">{guides.BOARD_ACTION[index]} →</a>
           <div class="enclosure" id="{slug}">

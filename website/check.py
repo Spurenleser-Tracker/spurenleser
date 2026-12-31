@@ -7,7 +7,7 @@ from zipfile import ZipFile
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 
-from guides import GUIDES, MODELS, UNTESTED
+from guides import BOARD_ADVICE, GUIDES, MODELS, UNTESTED
 from build import (BOARD_ASSETS, BOARDS, DOWNLOADS, ENCLOSURES, LANGUAGES, PUBLIC,
                    SECTIONS, SHOTS, SITE, guide_path, installer_path, lang_path)
 
@@ -73,6 +73,12 @@ def verify_page(lang, path, *, installer=False, guide=None):
             images = [a for a in page.find("img") if "/assets/" in a["src"]]
             check([a["src"].split("/")[-1] for a in images] == ["t-sim7000g.png", "t-call-a7670e.png"]
                   and all(a.get("alt") for a in images), f"{path}: missing board photos")
+            cards = path.read_text(encoding="utf-8").split("<article>")[1:]
+            index = list(LANGUAGES).index(lang)
+            for card, (model, _, slug) in zip(cards, BOARDS, strict=True):
+                title, detail = BOARD_ADVICE[slug]
+                check(f"<h2>{model}</h2>" in card and f"<strong>{escape(title[index])}</strong> {escape(detail[index])}" in card,
+                      f"{path}: missing or misplaced advice for {model}")
             actions = [a["href"] for a in page.find("a") if a.get("class") == "button secondary"]
             check(actions == ["../../install/?board=tsim", "../../install/?board=tcall"],
                   f"{path}: wrong board installation links")
