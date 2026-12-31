@@ -166,10 +166,10 @@ adb -s SERIAL install -r "APK_PATH"
     ),
     "boards": (
         ("Supported boards", "Поддерживаемые платы", "Підтримувані плати", "Unterstützte Platinen"),
-        ("For battery operation, choose the T-SIM7000G. For LTE with continuous external power, choose the T-Call. Check the PCB revision before flashing. Each board needs its own firmware.",
-         "Для работы от аккумулятора выбирайте T-SIM7000G. Если есть постоянное питание и нужна сеть LTE, подойдёт T-Call. Перед установкой сверьте ревизию на плате. У каждой модели своя прошивка.",
-         "Для роботи від акумулятора вибирайте T-SIM7000G. Якщо є постійне живлення й потрібна мережа LTE, підійде T-Call. Перед встановленням звірте ревізію на платі. Кожна модель має власну прошивку.",
-         "Für Akkubetrieb eignet sich das T-SIM7000G, für LTE mit dauerhafter Stromversorgung das T-Call. Prüfe vor dem Flashen die Revision auf der Platine. Jedes Modell braucht seine eigene Firmware."),
+        ("We recommend the T-SIM7000G for new trackers. Check which networks your carrier supports and match the firmware to the board revision.",
+         "Для нового трекера рекомендуем T-SIM7000G. Проверьте, какие сети поддерживает ваш оператор, и выберите прошивку для своей ревизии платы.",
+         "Для нового трекера рекомендуємо T-SIM7000G. Перевірте, які мережі підтримує ваш оператор, і виберіть прошивку для своєї ревізії плати.",
+         "Für neue Tracker empfehlen wir das T-SIM7000G. Prüfe, welche Netze dein Mobilfunkanbieter unterstützt, und wähle die Firmware für deine Platinenrevision."),
         "firmware/blob/main/docs/board-setup.md",
         [],
     ),
@@ -294,6 +294,25 @@ RELATED = {
         "В сборках с мастером откройте «Устройства» и нажмите «+». Для Spurenleser выберите Bluetooth или SMS, для стороннего трекера выберите модель. Если разрешения на SMS недоступны, отправьте сообщение сами и введите ответ.",
         "У збірках із майстром відкрийте «Пристрої» та натисніть «+». Для Spurenleser виберіть Bluetooth або SMS, для стороннього трекера виберіть модель. Якщо дозволи на SMS недоступні, надішліть повідомлення самі й введіть відповідь.",
         "Öffne in Versionen mit Einrichtungsassistent Geräte und tippe auf +. Wähle für Spurenleser Bluetooth oder SMS oder wähle ein Drittanbieter-Modell. Falls SMS-Berechtigungen fehlen, sende die Nachricht selbst und gib die Antwort ein."),
+}
+
+BOARD_ADVICE = {
+    "t-sim7000g": (
+        ("Recommended for new trackers", "Рекомендуем для новых трекеров",
+         "Рекомендуємо для нових трекерів", "Für neue Tracker empfohlen"),
+        ("Before buying, check whether your carrier offers LTE-M or NB-IoT where you plan to use the tracker. If you need SMS, check GSM coverage too.",
+         "Перед покупкой узнайте, есть ли у оператора покрытие LTE-M или NB-IoT там, где будет работать трекер. Если нужны SMS, проверьте и покрытие GSM.",
+         "Перед купівлею дізнайтеся, чи є в оператора покриття LTE-M або NB-IoT там, де працюватиме трекер. Якщо потрібні SMS, перевірте й покриття GSM.",
+         "Prüfe vor dem Kauf, ob dein Anbieter am Einsatzort LTE-M oder NB-IoT anbietet. Für SMS brauchst du dort auch GSM-Empfang."),
+    ),
+    "t-call-a7670e": (
+        ("Not recommended for GPS tracking", "Не рекомендуем для GPS-трекера",
+         "Не рекомендуємо для GPS-трекера", "Für GPS-Tracking nicht empfohlen"),
+        ("In our tests, GPS drift added kilometres to the recorded distance while the tracker stayed in one place. With a weak signal, it sometimes took several minutes to get a fix.",
+         "В наших тестах из-за скачков координат трекер насчитывал километры пробега, стоя на месте. При слабом сигнале GPS он иногда несколько минут не мог определить своё положение.",
+         "Під час наших тестів через стрибки координат трекер нараховував кілометри пробігу, стоячи на місці. За слабкого сигналу GPS він іноді кілька хвилин не міг визначити своє положення.",
+         "In unseren Tests schwankte die GPS-Position so stark, dass der Tracker im Stillstand mehrere Kilometer Strecke aufzeichnete. Bei schwachem Empfang dauerte die Positionsbestimmung manchmal mehrere Minuten."),
+    ),
 }
 
 BOARD_SPECS = (
